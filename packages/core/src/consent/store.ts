@@ -1,7 +1,7 @@
 import type { Category, SiteConfig } from '../config/types';
+import { readCookie, writeCookie } from './cookies';
 
 export const COOKIE_NAME = 'doppio_consent';
-const MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
 export const REQUIRED_CATEGORY = 'necessary';
 
 /** Estado efectivo: categoría → concedida. */
@@ -23,11 +23,11 @@ const keysOf = (categories: Category[]): string[] =>
   categories.map((category) => category.key).sort();
 
 export function readDecision(): Decision | null {
-  const entry = document.cookie.split('; ').find((part) => part.startsWith(`${COOKIE_NAME}=`));
-  if (!entry) return null;
+  const entry = readCookie(COOKIE_NAME);
+  if (entry === null) return null;
 
   try {
-    const value = JSON.parse(decodeURIComponent(entry.slice(COOKIE_NAME.length + 1))) as Decision;
+    const value = JSON.parse(decodeURIComponent(entry)) as Decision;
     return typeof value.policy === 'number' && isStrings(value.known) && isStrings(value.accepted)
       ? value
       : null;
@@ -42,8 +42,7 @@ export function writeDecision(config: SiteConfig, accepted: string[]): Decision 
     known: keysOf(config.banner.categories),
     accepted,
   };
-  const secure = location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(decision))}; Path=/; Max-Age=${MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
+  writeCookie(COOKIE_NAME, encodeURIComponent(JSON.stringify(decision)));
 
   return decision;
 }

@@ -70,7 +70,7 @@ test('al retirar el consentimiento borra las cookies, recarga y vuelve a bloquea
 
   expect(await ran(page)).toEqual([]);
   const cookies = (await context.cookies(site)).map((cookie) => cookie.name);
-  expect(cookies).toEqual(['doppio_consent']);
+  expect(cookies.sort()).toEqual(['doppio_consent', 'doppio_consent_id']);
 });
 
 test('sin configuración válida no activa nada', async ({ page }) => {

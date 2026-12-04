@@ -106,6 +106,17 @@ Si la plataforma configura el botón como oculto, el sitio **debe** mostrar un e
 - El enlace a la política se muestra solo si la plataforma entrega una URL.
 - Los estilos usan `adoptedStyleSheets`, así que no requieren `unsafe-inline` en `style-src`.
 
+### Registro de consentimiento
+
+Cada decisión se envía a `POST /api/v1/consents` con un identificador aleatorio (`anonymous_id`, en la
+cookie propia `doppio_consent_id`, creada con la primera decisión), la versión de la política y las
+categorías aceptadas. Nada más.
+
+El envío no bloquea la página. Si falla, queda en una cola en localStorage (máximo 20) y se reintenta
+en la siguiente carga o decisión; solo se descarta si la plataforma rechaza los datos. Como la API no
+ofrece una clave de idempotencia, un reintento puede duplicar un registro cuya respuesta se perdió, y
+un registro reintentado queda con la hora en que llega.
+
 Google Consent Mode v2 y Tag Manager: [docs/gtm.md](docs/gtm.md).
 
 ## Licencia

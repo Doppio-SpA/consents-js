@@ -5,6 +5,7 @@ import { cachedRules, toRules } from './config/rules';
 import type { SiteConfig } from './config/types';
 import { setDefaultConsentMode, updateConsentMode } from './consent-mode';
 import { deleteCookies } from './consent/cookies';
+import { createRecorder, type Recorder } from './consent/record';
 import {
   consentFor,
   isCurrent,
@@ -42,8 +43,8 @@ export interface Consents {
   get(category: string): boolean;
   getAll(): Consent;
   /**
-   * Registra la decisión con las categorías aceptadas. Si retira alguna ya concedida, borra sus
-   * cookies y recarga la página. Devuelve `false` si no hay configuración.
+   * Registra la decisión con las categorías aceptadas y la envía a la plataforma. Si retira alguna
+   * ya concedida, borra sus cookies y recarga la página. Devuelve `false` si no hay configuración.
    */
   save(categories: string[]): boolean;
   /** Abre el panel de preferencias. Antes de `ready`, se abre apenas haya configuración. */
@@ -55,6 +56,9 @@ export interface Consents {
 export interface Environment {
   reload(): void;
 }
+
+/** Cuánto se espera el registro antes de recargar al retirar el consentimiento. */
+const RELOAD_WAIT_MS = 1500;
 
 const NOTHING: Consent = Object.freeze({ [REQUIRED_CATEGORY]: true });
 
@@ -74,6 +78,7 @@ export function createConsents(
 
   let banner: Banner | undefined;
   let openRequested = false;
+  let recorder: Recorder | undefined;
   // La decisión de esta página vale aunque el navegador no haya guardado la cookie.
   let decided = false;
 
@@ -104,6 +109,7 @@ export function createConsents(
     decided = true;
     apply(config, next);
     banner?.refresh();
+    const sent = recorder?.record(config.policy.version, granted(next)) ?? Promise.resolve();
 
     if (revoked.length === 0) {
       void activateScripts?.();
@@ -117,7 +123,9 @@ export function createConsents(
         .flatMap((script) => script.cookies ?? []),
       location.hostname,
     );
-    environment.reload();
+    // Se espera un momento el envío: recargar antes perdería la respuesta y lo duplicaría.
+    const timeout = new Promise<void>((done) => setTimeout(done, RELOAD_WAIT_MS));
+    void Promise.race([sent, timeout]).then(() => environment.reload());
     return true;
   };
 
@@ -172,16 +180,23 @@ export function createConsents(
         openPreferences();
       });
 
+      const baseUrl = apiUrl.replace(/\/+$/, '');
+      if (siteKey) recorder = createRecorder(siteKey, baseUrl);
+
       const loading: Promise<ConfigState> = siteKey
         ? loadConfig({
             siteKey,
-            apiUrl: apiUrl.replace(/\/+$/, ''),
+            apiUrl: baseUrl,
             version,
             keyring: KEYRING,
             hostname: location.hostname,
           })
         : Promise.resolve({ status: 'closed', failure: 'missing_site_key' });
-      void loading.then(start);
+      void loading.then((state) => {
+        start(state);
+        // Reenvía lo que haya quedado pendiente de visitas anteriores.
+        void recorder?.flush();
+      });
 
       return ready;
     },

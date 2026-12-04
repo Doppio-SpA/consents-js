@@ -69,6 +69,6 @@ describe('consentimiento', () => {
 
     instance.save([]);
     expect(instance.get('analytics')).toBe(false);
-    expect(reload).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 });

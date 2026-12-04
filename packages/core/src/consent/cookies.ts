@@ -1,3 +1,16 @@
+export const MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
+
+export function readCookie(name: string): string | null {
+  const entry = document.cookie.split('; ').find((part) => part.startsWith(`${name}=`));
+  return entry ? entry.slice(name.length + 1) : null;
+}
+
+/** Cookie propia del sitio, solo para este host. */
+export function writeCookie(name: string, value: string): void {
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=${value}; Path=/; Max-Age=${MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
+}
+
 /**
  * Borra cookies por nombre exacto. Solo alcanza las del propio sitio que no son `HttpOnly` y que
  * usan `Path=/`.

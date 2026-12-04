@@ -8,8 +8,16 @@ export interface Api {
   body?: unknown;
 }
 
+const accepted = (): Api => ({
+  status: 201,
+  body: { recorded_at: '2026-05-01T14:30:00Z', hmac: 'x' },
+});
+
+/** Cuerpos recibidos por `POST /consents`, por página. */
+export const consentPosts = new WeakMap<Page, { url: string; body: unknown }[]>();
+
 /** Sirve el sitio de prueba bajo el dominio firmado y simula la API. Nada sale a la red. */
-export async function visit(page: Page, api: () => Api) {
+export async function visit(page: Page, api: () => Api, record: () => Api = accepted) {
   const requests: { url: string; version: string | undefined }[] = [];
 
   await page.route('**/*', async (route) => {
@@ -28,6 +36,18 @@ export async function visit(page: Page, api: () => Api) {
       version: route.request().headers()['x-consents-library-version'],
     });
     const { status, body } = api();
+    return route.fulfill({
+      status,
+      json: body ?? {},
+      headers: { 'Access-Control-Allow-Origin': site },
+    });
+  });
+
+  const posts: { url: string; body: unknown }[] = [];
+  consentPosts.set(page, posts);
+  await page.route('https://consents.doppio.cl/api/v1/consents**', (route) => {
+    posts.push({ url: route.request().url(), body: route.request().postDataJSON() });
+    const { status, body } = record();
     return route.fulfill({
       status,
       json: body ?? {},
