@@ -1,0 +1,40 @@
+import type { Page } from '@playwright/test';
+
+export const site = 'https://doppio.cl';
+const local = 'http://localhost:4329';
+
+export interface Api {
+  status: number;
+  body?: unknown;
+}
+
+/** Sirve el sitio de prueba bajo el dominio firmado y simula la API. Nada sale a la red. */
+export async function visit(page: Page, api: () => Api) {
+  const requests: { url: string; version: string | undefined }[] = [];
+
+  await page.route('**/*', async (route) => {
+    const url = route.request().url();
+    if (url.startsWith(local)) return route.continue();
+    if (!url.startsWith(`${site}/`)) return route.abort();
+
+    const response = await route.fetch({ url: url.replace(site, local) });
+    return route.fulfill({ response });
+  });
+  await page.route('https://consents.doppio.cl/api/v1/config**', (route) => {
+    requests.push({
+      url: route.request().url(),
+      version: route.request().headers()['x-consents-library-version'],
+    });
+    const { status, body } = api();
+    return route.fulfill({
+      status,
+      json: body ?? {},
+      headers: { 'Access-Control-Allow-Origin': site },
+    });
+  });
+
+  await page.goto(`${site}/`);
+  return requests;
+}
+
+export const state = (page: Page) => page.evaluate('window.DoppioConsents.ready');

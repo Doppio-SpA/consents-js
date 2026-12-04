@@ -9,6 +9,11 @@ export default defineConfig({
   define: { __VERSION__: JSON.stringify(version), __TEST_KEYS__: '{}' },
   test: {
     environment: 'happy-dom',
+    environmentOptions: {
+      happyDOM: {
+        settings: { disableJavaScriptFileLoading: true, handleDisabledFileLoadingAsSuccess: true },
+      },
+    },
     include: ['packages/*/test/**/*.test.ts'],
   },
 });

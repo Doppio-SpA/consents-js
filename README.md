@@ -51,6 +51,46 @@ configuración válida; si no hay ninguna, falla cerrado. El estado se consulta 
 
 Requiere HTTPS (o `localhost`), porque la verificación usa WebCrypto.
 
+### Bloqueo de scripts
+
+La forma principal y segura es marcar cada script de terceros:
+
+```html
+<script type="text/plain" data-consent="analytics" src="https://…"></script>
+<script type="text/plain" data-consent="marketing">
+  /* código */
+</script>
+```
+
+Se activan en el orden del documento al conceder la categoría. Usa `data-type="module"` para los
+módulos.
+
+Como respaldo, la librería bloquea los scripts sin marcar cuyo `src` **contenga** alguno de los
+patrones de la configuración. Límites:
+
+- En la primera visita los patrones llegan con la configuración: no alcanza a bloquear lo que se
+  inserte antes. En las siguientes se aplican de inmediato desde la copia guardada.
+- Un script sin marcar escrito en el HTML puede descargarse aunque no se ejecute, y en algunos
+  navegadores puede ejecutarse. Márcalo.
+- Al activar un script bloqueado se conservan `onload` y `onerror`, pero no los agregados con
+  `addEventListener`.
+
+### Consentimiento
+
+```js
+await DoppioConsents.ready;
+DoppioConsents.get('analytics'); // false
+DoppioConsents.on('change', (consent) => {});
+DoppioConsents.save(['analytics']); // lo usará el banner
+```
+
+La decisión se guarda 180 días en la cookie `doppio_consent` y deja de valer si cambia la versión de
+la política o las categorías. Al retirar una categoría ya concedida se borran las cookies que la
+configuración le asocia (por nombre exacto, hasta donde el navegador lo permite) y se recarga la
+página.
+
+Google Consent Mode v2 y Tag Manager: [docs/gtm.md](docs/gtm.md).
+
 ## Licencia
 
 [MIT](LICENSE) © Doppio SpA

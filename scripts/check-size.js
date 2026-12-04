@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { getPublicKeyAsync } from '@noble/ed25519';
 
 const LIMIT = 15 * 1024;
 const read = (path) => readFileSync(new URL(`../packages/core/${path}`, import.meta.url));
@@ -16,7 +17,10 @@ if (size >= LIMIT) {
 
 const { publicKey } = JSON.parse(read('test/fixtures/platform-config.json'));
 
-if (bundle.includes(publicKey)) {
+const e2eSeed = new Uint8Array(32).fill(7);
+const e2ePublicKey = Buffer.from(await getPublicKeyAsync(e2eSeed)).toString('base64');
+
+if (bundle.includes(publicKey) || bundle.includes(e2ePublicKey)) {
   console.error('El build publicable incluye la llave de prueba.');
   process.exit(1);
 }

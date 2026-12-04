@@ -1,45 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import pkg from '../packages/core/package.json' with { type: 'json' };
 import fixture from '../packages/core/test/fixtures/platform-config.json' with { type: 'json' };
-
-const site = 'https://doppio.cl';
-const local = 'http://localhost:4329';
-
-interface Api {
-  status: number;
-  body?: unknown;
-}
-
-/** Sirve el sitio de prueba bajo el dominio firmado y simula la API. Nada sale a la red. */
-async function visit(page: Page, api: () => Api) {
-  const requests: { url: string; version: string | undefined }[] = [];
-
-  await page.route('**/*', async (route) => {
-    const url = route.request().url();
-    if (url.startsWith(local)) return route.continue();
-    if (!url.startsWith(`${site}/`)) return route.abort();
-
-    const response = await route.fetch({ url: url.replace(site, local) });
-    return route.fulfill({ response });
-  });
-  await page.route('https://consents.doppio.cl/api/v1/config**', (route) => {
-    requests.push({
-      url: route.request().url(),
-      version: route.request().headers()['x-consents-library-version'],
-    });
-    const { status, body } = api();
-    return route.fulfill({
-      status,
-      json: body ?? {},
-      headers: { 'Access-Control-Allow-Origin': site },
-    });
-  });
-
-  await page.goto(`${site}/`);
-  return requests;
-}
-
-const state = (page: Page) => page.evaluate('window.DoppioConsents.ready');
+import { state, visit } from './site';
 
 test('el núcleo queda disponible desde el primer script del head', async ({ page }) => {
   await visit(page, () => ({ status: 503 }));

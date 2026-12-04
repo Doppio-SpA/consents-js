@@ -14,6 +14,17 @@ const apiUrl = import.meta.env.PUBLIC_CONSENTS_API_URL;
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<title>Doppio Consents — sitio de prueba</title>
+		<script is:inline type="text/plain" data-consent="analytics" src="/demo/analytics.js"></script>
+		<script is:inline type="text/plain" data-consent="analytics">
+			window.demo.push('inline');
+		</script>
+		<script is:inline>
+			// Simula un fragmento de terceros que el sitio no marcó.
+			window.demo = window.demo || [];
+			const tracker = document.createElement('script');
+			tracker.src = '/demo/tracker.js';
+			document.head.appendChild(tracker);
+		</script>
 	</head>
 	<body>
 		<h1>Sitio de prueba</h1>

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import pkg from '../package.json';
 import { consents, createConsents } from '../src/index';
+import { fixture } from './helpers';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -36,5 +37,38 @@ describe('consents', () => {
     await import('../src/iife');
 
     expect(window.DoppioConsents).toBe(consents);
+  });
+});
+
+describe('consentimiento', () => {
+  it('aplica la decisión, avisa los cambios y recarga al retirar', async () => {
+    localStorage.clear();
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(fixture.envelope)));
+    vi.spyOn(await import('../src/config/verify'), 'verifyEnvelope').mockResolvedValue({
+      ok: true,
+      config: JSON.parse(fixture.envelope.payload),
+    });
+    const reload = vi.fn();
+    const instance = createConsents({ reload });
+    const listener = vi.fn();
+    instance.on('change', listener);
+
+    expect(instance.save(['analytics'])).toBe(false);
+    await instance.init({ siteKey: 'pk_flow' });
+    listener.mockClear();
+
+    expect(instance.save(['analytics', 'inexistente'])).toBe(true);
+    expect(instance.getAll()).toEqual({
+      necessary: true,
+      preferences: false,
+      analytics: true,
+      marketing: false,
+    });
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+
+    instance.save([]);
+    expect(instance.get('analytics')).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });

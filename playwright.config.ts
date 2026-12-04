@@ -4,6 +4,7 @@ const url = 'http://localhost:4329';
 
 export default defineConfig({
   testDir: 'e2e',
+  testMatch: '*.spec.ts',
   forbidOnly: !!process.env.CI,
   use: { baseURL: url },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
