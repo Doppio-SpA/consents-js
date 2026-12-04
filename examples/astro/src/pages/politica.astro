@@ -1,0 +1,21 @@
+---
+import pkg from '@doppio/consents/package.json';
+
+const siteKey = import.meta.env.PUBLIC_CONSENTS_SITE_KEY ?? 'pk_example';
+const apiUrl = import.meta.env.PUBLIC_CONSENTS_API_URL;
+---
+
+<html lang="es">
+	<head>
+		<script is:inline src={`/vendor/consents-${pkg.version}.js`} data-site-key={siteKey} data-api-url={apiUrl}></script>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>Política de privacidad — sitio de prueba</title>
+	</head>
+	<body>
+		<main>
+			<h1>Política de privacidad</h1>
+			<doppio-policy></doppio-policy>
+		</main>
+	</body>
+</html>

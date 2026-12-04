@@ -1,6 +1,6 @@
 import type { ConfigState } from '../config/load';
 import { palette } from '../ui/color';
-import { element, policyUrl, shadowHost } from '../ui/element';
+import { element, formatDate, policyUrl, shadowHost } from '../ui/element';
 import { isValidRut } from './rut';
 import { sendArsopRequest, type ArsopRequest } from './send';
 import { FORM_STYLES } from './styles';
@@ -36,13 +36,6 @@ function validate(name: Name, value: string): string {
   if (name === 'email' && !/^[^\s@]+@[^\s@]+$/.test(value)) return 'Escribe un correo válido.';
   return '';
 }
-
-const formatDate = (iso: string): string => {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? ''
-    : date.toLocaleDateString('es-CL', { dateStyle: 'long', timeZone: 'America/Santiago' });
-};
 
 export function renderArsopForm(host: HTMLElement, context: FormContext): void {
   const root = shadowHost(FORM_STYLES, palette(''), host).root;

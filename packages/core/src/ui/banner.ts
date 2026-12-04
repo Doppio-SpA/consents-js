@@ -1,5 +1,7 @@
 import type { SiteConfig } from '../config/types';
 import { REQUIRED_CATEGORY, type Consent } from '../consent/store';
+import { FORM_TAG } from '../arsop/form';
+import { renderMarkdown } from '../policy/markdown';
 import { palette } from './color';
 import { button, element, policyUrl, shadowHost } from './element';
 import { STYLES } from './styles';
@@ -57,9 +59,11 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
     button(text('reject_all'), 'choice', rejectAll),
   ];
 
-  const position = ['bottom', 'bottom_left', 'center'].includes(appearance.position)
+  let position = ['bottom', 'bottom_left', 'center'].includes(appearance.position)
     ? appearance.position
     : 'bottom';
+  // Centrado taparía el formulario: ejercer un derecho no puede exigir decidir antes.
+  if (position === 'center' && document.querySelector(FORM_TAG)) position = 'bottom';
   const banner = element(
     'div',
     {
@@ -108,26 +112,19 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
     text('preferences_title'),
   );
   const url = policyUrl(config.policy.url);
-  const dialog = element(
-    'dialog',
-    {
-      class: 'box',
-      'aria-modal': 'true',
-      'aria-labelledby': 'preferences-title',
-      'aria-describedby': 'preferences-description',
-    },
-    heading,
+  const content = url ? null : config.policy.content;
+  const policyLink = url
+    ? element('a', { class: 'link', href: url }, text('policy_link'))
+    : content
+      ? button(text('policy_link'), 'link', () => showPolicy(true))
+      : null;
+
+  const preferences = element(
+    'div',
+    {},
     element('p', { id: 'preferences-description' }, text('preferences_description')),
     ...rows,
-    ...(url
-      ? [
-          element(
-            'p',
-            { class: 'policy' },
-            element('a', { class: 'link', href: url }, text('policy_link')),
-          ),
-        ]
-      : []),
+    ...(policyLink ? [element('p', { class: 'policy' }, policyLink)] : []),
     element(
       'div',
       { class: 'actions' },
@@ -137,6 +134,36 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
       ),
     ),
   );
+  // Sin URL, la política se lee dentro del panel. «Volver» es fijo: no viene en la configuración.
+  const back = button('Volver', 'link back', () => {
+    showPolicy(false);
+    policyLink?.focus();
+  });
+  const reader = element(
+    'div',
+    {},
+    back,
+    element('div', { class: 'prose' }, ...renderMarkdown(content ?? '')),
+  );
+  const dialog = element(
+    'dialog',
+    {
+      class: 'box',
+      'aria-modal': 'true',
+      'aria-labelledby': 'preferences-title',
+      'aria-describedby': 'preferences-description',
+    },
+    heading,
+    preferences,
+    reader,
+  );
+
+  function showPolicy(visible: boolean): void {
+    preferences.hidden = visible;
+    reader.hidden = !visible;
+    dialog.scrollTop = 0;
+    if (visible) back.focus();
+  }
 
   const side = appearance.reopen_button;
   const reopen =
@@ -153,10 +180,22 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
 
   let opener: HTMLElement | null = null;
 
+  // Mientras el banner esté abajo, el final de la página debe poder verse por encima de él.
+  const spacer = element('div', { 'data-doppio-spacer': '', 'aria-hidden': 'true' });
+  const reserve = (): void => {
+    if (banner.hidden || position === 'center') {
+      spacer.remove();
+      return;
+    }
+    spacer.style.height = `${banner.offsetHeight + 24}px`;
+    if (!spacer.isConnected) document.body.append(spacer);
+  };
+
   const sync = (): void => {
     const decided = actions.isDecided();
     banner.hidden = decided;
     if (reopen) reopen.hidden = !decided;
+    reserve();
   };
 
   function openPreferences(): void {
@@ -166,6 +205,7 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
     // Nada premarcado salvo lo obligatorio: se muestra solo lo que la persona ya concedió.
     const consent = actions.getConsent();
     for (const [key, input] of checkboxes) input.checked = consent[key] === true;
+    showPolicy(false);
 
     dialog.showModal();
     heading.focus();
@@ -181,8 +221,8 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
   dialog.addEventListener('keydown', (event) => {
     if (event.key !== 'Tab') return;
     const focusable = Array.from(
-      dialog.querySelectorAll<HTMLElement>('input:not(:disabled), a[href], button'),
-    );
+      dialog.querySelectorAll<HTMLElement>('input:not(:disabled), a[href], button, [tabindex="0"]'),
+    ).filter((node) => !node.closest('[hidden]'));
     const first = focusable[0];
     const last = focusable.at(-1);
     const current = root.activeElement;
@@ -199,6 +239,9 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
   sync();
   // Primero en el `body`: quien navega con teclado llega al banner antes que al sitio.
   document.body.prepend(host);
+  // La altura solo se conoce con el banner en el documento, y cambia con el ancho.
+  reserve();
+  new ResizeObserver(reserve).observe(banner);
 
   return {
     openPreferences,

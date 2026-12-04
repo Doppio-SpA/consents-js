@@ -121,7 +121,9 @@ El banner aparece cuando no hay una decisión vigente. El panel se puede reabrir
 Si la plataforma configura el botón como oculto, el sitio **debe** mostrar un enlace como ese.
 
 - Las categorías opcionales nunca aparecen premarcadas: `default_enabled` se ignora.
-- El enlace a la política se muestra solo si la plataforma entrega una URL.
+- Si la política no tiene URL, el enlace del panel muestra su contenido dentro del mismo panel.
+- Mientras el banner está abajo, se agrega al final del `body` un espacio de su altura. En las páginas
+  con `<doppio-arsop-form>`, un banner configurado al centro se muestra abajo.
 - Los estilos usan `adoptedStyleSheets`, así que no requieren `unsafe-inline` en `style-src`.
 
 ### Registro de consentimiento
@@ -155,6 +157,20 @@ doppio-arsop-form::part(form) {
 ```
 
 Los textos son fijos, porque la plataforma todavía no los entrega.
+
+### Política de privacidad
+
+```html
+<doppio-policy></doppio-policy>
+```
+
+Muestra la versión vigente con su número y fecha: el contenido, o un enlace si la plataforma entrega
+una URL. Hereda la tipografía y los colores del sitio, y se ajusta con `::part(meta)` y
+`::part(policy)`.
+
+El contenido se convierte desde Markdown con un conversor mínimo (títulos, párrafos, listas, tablas,
+negrita, cursiva y enlaces `http`, `https`, `mailto` o `tel`). **No interpreta HTML**: se muestra como
+texto, igual que cualquier otro formato.
 
 Google Consent Mode v2 y Tag Manager: [docs/gtm.md](docs/gtm.md).
 

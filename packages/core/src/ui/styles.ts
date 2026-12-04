@@ -1,3 +1,5 @@
+import { PROSE_STYLES } from '../policy/markdown';
+
 // Medidas en px: `rem` dependería del tamaño de letra del sitio.
 export const STYLES = `
 :host { all: initial; }
@@ -31,4 +33,6 @@ label { display: block; font-weight: 600; cursor: pointer; }
 :focus-visible { outline: 3px solid #111827; outline-offset: 2px; box-shadow: 0 0 0 6px #fff; }
 h2:focus { outline: none; box-shadow: none; }
 @media print { .banner, .reopen { display: none; } }
-`;
+.prose { margin-top: 12px; }
+.back { margin-top: 12px; }
+${PROSE_STYLES}`;

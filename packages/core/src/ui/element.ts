@@ -19,15 +19,24 @@ export function button(text: string, className: string, onClick: () => void): HT
   return node;
 }
 
-/** Solo se enlazan direcciones web. */
-export function policyUrl(url: string | null): string | null {
-  if (!url) return null;
+/** Devuelve la dirección absoluta solo si usa uno de los protocolos permitidos. */
+export function safeUrl(url: string, protocols: string[]): string | null {
   try {
     const parsed = new URL(url, location.href);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null;
+    return protocols.includes(parsed.protocol) ? parsed.href : null;
   } catch {
     return null;
   }
+}
+
+export const policyUrl = (url: string | null): string | null =>
+  url ? safeUrl(url, ['http:', 'https:']) : null;
+
+export function formatDate(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleDateString('es-CL', { dateStyle: 'long', timeZone: 'America/Santiago' });
 }
 
 /** Elemento anfitrión con Shadow DOM, aislado de los estilos del sitio. */

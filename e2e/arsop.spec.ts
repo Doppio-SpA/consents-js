@@ -19,8 +19,6 @@ async function openForm(page: Page, status: () => number) {
   });
   await page.goto(`${site}/derechos/`);
   await state(page);
-  // El banner inferior tapa el final de la página hasta que se decide.
-  await page.getByRole('button', { name: 'Rechazar todo', exact: true }).click();
   return posts;
 }
 
@@ -32,7 +30,8 @@ const fill = async (page: Page) => {
 };
 const send = (page: Page) => page.getByRole('button', { name: 'Enviar solicitud' });
 
-test('envía una solicitud y muestra el código de seguimiento', async ({ page }) => {
+test('envía una solicitud sin tener que decidir sobre las cookies', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 600 });
   let status = 500;
   const posts = await openForm(page, () => status);
   const violations = async () => {

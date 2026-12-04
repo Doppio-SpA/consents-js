@@ -18,6 +18,7 @@ import {
 } from './consent/store';
 import { domReady } from './dom';
 import { KEYRING } from './keys';
+import { definePolicy } from './policy/element';
 import { createBanner, type Banner } from './ui/banner';
 import { version } from './version';
 
@@ -191,6 +192,7 @@ export function createConsents(
       if (siteKey) {
         recorder = createRecorder(siteKey, baseUrl);
         defineArsopForm({ siteKey, apiUrl: baseUrl, ready });
+        definePolicy(ready);
       }
 
       const loading: Promise<ConfigState> = siteKey
