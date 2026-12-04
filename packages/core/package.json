@@ -1,12 +1,34 @@
 {
   "name": "@doppio/consents",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "version": "0.0.0",
+  "description": "Consentimiento de cookies y solicitudes ARSOP bajo la Ley 21.719 de Chile.",
+  "license": "MIT",
+  "author": "Doppio SpA",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Doppio-SpA/consents-js.git",
+    "directory": "packages/core"
   },
-  "keywords": [],
-  "author": "",
-  "license": "MIT"
+  "type": "module",
+  "sideEffects": [
+    "./dist/consents-*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./iife": "./dist/consents.iife.js",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup"
+  }
 }

@@ -10,7 +10,7 @@ Doppio Consents es la herramienta de Doppio para gestionar el consentimiento de 
 Primer sitio piloto: doppio.cl (Astro). En los sitios que no son WordPress, los registros de consentimiento y las solicitudes ARSOP se envían a la plataforma.
 
 ## Fuente de verdad del contrato con la API
-El README de la plataforma (en local: `~/Herd/consents/README.md`) define los endpoints, la autenticación, los campos, los códigos de error y el formato de la firma. Ese repo es SOLO de lectura desde aquí.
+El README de la plataforma (repo `Doppio-SpA/consents`) define los endpoints, la autenticación, los campos, los códigos de error y el formato de la firma. Ese repo es SOLO de lectura desde aquí.
 
 - No inventes endpoints, campos ni formatos. Si la librería necesita algo que la plataforma no ofrece, detente y descríbelo como un cambio pendiente en la plataforma.
 - La serialización canónica del payload firmado debe ser idéntica a la de la plataforma (revisa su implementación de firma). Agrega un test con un payload y una firma reales generados por la plataforma.

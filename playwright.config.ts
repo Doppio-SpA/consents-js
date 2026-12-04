@@ -1,0 +1,17 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const url = 'http://localhost:4329';
+
+export default defineConfig({
+  testDir: 'e2e',
+  forbidOnly: !!process.env.CI,
+  use: { baseURL: url },
+  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  webServer: {
+    command: 'npm run build -w example-astro && npm run preview -w example-astro -- --port 4329',
+    url,
+    reuseExistingServer: false,
+    // Astro pasa a segundo plano si detecta un agente; Playwright necesita el proceso en primer plano.
+    env: { ASTRO_PREVIEW_BACKGROUND: '0' },
+  },
+});

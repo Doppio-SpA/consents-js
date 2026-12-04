@@ -1,0 +1,9 @@
+dist/
+.astro/
+package-lock.json
+CLAUDE.md
+.changeset/
+examples/astro/AGENTS.md
+examples/astro/README.md
+examples/astro/public/
+*.astro
