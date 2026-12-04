@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+coverage/
+test-results/
+playwright-report/
+.env
+.env.*
+.npmrc
+.DS_Store
+*.log
+*.tsbuildinfo
