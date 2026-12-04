@@ -17,7 +17,9 @@ export async function visit(page: Page, api: () => Api) {
     if (url.startsWith(local)) return route.continue();
     if (!url.startsWith(`${site}/`)) return route.abort();
 
-    const response = await route.fetch({ url: url.replace(site, local) });
+    // Firefox reenvía `Host: doppio.cl`, que el servidor de vista previa rechaza.
+    const headers = { ...route.request().headers(), host: new URL(local).host };
+    const response = await route.fetch({ url: url.replace(site, local), headers });
     return route.fulfill({ response });
   });
   await page.route('https://consents.doppio.cl/api/v1/config**', (route) => {
