@@ -88,6 +88,7 @@ describe('<doppio-policy>', () => {
       status: 'ready',
       config: withContent('## Datos'),
       source: 'network',
+      verified: true,
     });
 
     expect(root.querySelector('.meta')?.textContent).toMatch(/^Versión 1 · \d+ de \w+ de 2026$/);
@@ -95,7 +96,7 @@ describe('<doppio-policy>', () => {
   });
 
   it('enlaza cuando la plataforma entrega una URL', async () => {
-    const root = await render({ status: 'ready', config: base, source: 'cache' });
+    const root = await render({ status: 'ready', config: base, source: 'cache', verified: true });
 
     expect(root.querySelector('a')?.href).toBe(base.policy.url);
   });

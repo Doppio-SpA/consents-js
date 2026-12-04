@@ -1,5 +1,6 @@
 import { copyFileSync, readFileSync, rmSync } from 'node:fs';
 import { defineConfig, type Options } from 'tsup';
+import { compactStyles } from './compact-styles';
 import { e2eKey } from '../../e2e/signing-key';
 
 const readJson = <T>(path: string): T =>
@@ -30,7 +31,14 @@ export default defineConfig(async () => {
     __TEST_KEYS__: JSON.stringify(await testKeys()),
   };
 
-  const esm: Options = { entry: { index: 'src/index.ts' }, format: ['esm'], dts: true, define };
+  const esbuildPlugins = [compactStyles];
+  const esm: Options = {
+    entry: { index: 'src/index.ts' },
+    format: ['esm'],
+    dts: true,
+    define,
+    esbuildPlugins,
+  };
 
   const iife: Options = {
     entry: { consents: 'src/iife.ts' },
@@ -39,9 +47,8 @@ export default defineConfig(async () => {
     platform: 'browser',
     target: 'es2022',
     minify: true,
-    // El IIFE es autocontenido: incluye las dependencias.
-    noExternal: [/.*/],
     define,
+    esbuildPlugins,
     outExtension: () => ({ js: '.iife.js' }),
     // El sitio publica el archivo con la versión en el nombre; el alias sin versión sirve al export.
     onSuccess: async () => {

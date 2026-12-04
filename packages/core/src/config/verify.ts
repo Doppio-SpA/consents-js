@@ -1,12 +1,12 @@
-import { verifyAsync } from '@noble/ed25519';
 import type { Keyring } from '../keys';
+import { checkSignature } from './signature';
 import type { Envelope, SiteConfig } from './types';
 
 export type RejectionReason =
   'malformed' | 'unknown_key' | 'bad_signature' | 'unsupported_schema' | 'domain_mismatch';
 
 export type Verification =
-  { ok: true; config: SiteConfig } | { ok: false; reason: RejectionReason };
+  { ok: true; config: SiteConfig; verified: boolean } | { ok: false; reason: RejectionReason };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -27,9 +27,6 @@ export function normalizeDomain(host: string): string {
     .replace(/\.+$/, '')
     .replace(/^www\./, '');
 }
-
-const decodeBase64 = (text: string): Uint8Array =>
-  Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
 
 /** Comprueba solo lo que la librería necesita para no romperse. */
 function hasConfigShape(value: Record<string, unknown>): boolean {
@@ -56,11 +53,15 @@ function hasConfigShape(value: Record<string, unknown>): boolean {
 
 /**
  * Verifica la firma sobre los bytes exactos de `payload` y recién entonces lo decodifica.
+ *
+ * Con `allowUnverified` (la respuesta vino por HTTPS desde la plataforma), un navegador sin Ed25519
+ * acepta la configuración como no verificada. El `key_id`, el formato y el dominio se exigen igual.
  */
 export async function verifyEnvelope(
   envelope: unknown,
   keyring: Keyring,
   hostname: string,
+  allowUnverified = false,
 ): Promise<Verification> {
   const reject = (reason: RejectionReason): Verification => ({ ok: false, reason });
 
@@ -69,16 +70,8 @@ export async function verifyEnvelope(
   const publicKey = Object.hasOwn(keyring, envelope.key_id) ? keyring[envelope.key_id] : undefined;
   if (publicKey === undefined) return reject('unknown_key');
 
-  try {
-    const valid = await verifyAsync(
-      decodeBase64(envelope.signature),
-      new TextEncoder().encode(envelope.payload),
-      decodeBase64(publicKey),
-      { zip215: false },
-    );
-    if (!valid) return reject('bad_signature');
-  } catch {
-    // Firma o llave con formato inválido, o navegador sin WebCrypto (contexto no seguro).
+  const check = await checkSignature(envelope.signature, envelope.payload, publicKey);
+  if (check === 'invalid' || (check === 'unsupported' && !allowUnverified)) {
     return reject('bad_signature');
   }
 
@@ -93,10 +86,10 @@ export async function verifyEnvelope(
   if (config.schema !== 1) return reject('unsupported_schema');
   if (!hasConfigShape(config)) return reject('malformed');
 
-  const verified = config as unknown as SiteConfig;
-  if (normalizeDomain(verified.site.domain) !== normalizeDomain(hostname)) {
+  const parsed = config as unknown as SiteConfig;
+  if (normalizeDomain(parsed.site.domain) !== normalizeDomain(hostname)) {
     return reject('domain_mismatch');
   }
 
-  return { ok: true, config: verified };
+  return { ok: true, config: parsed, verified: check === 'valid' };
 }

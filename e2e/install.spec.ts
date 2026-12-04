@@ -18,7 +18,7 @@ test('carga y verifica la configuración, y la conserva si la API cae', async ({
     down ? { status: 503 } : { status: 200, body: fixture.envelope },
   );
 
-  expect(await state(page)).toMatchObject({ status: 'ready', source: 'network' });
+  expect(await state(page)).toMatchObject({ status: 'ready', source: 'network', verified: true });
   expect(requests[0]).toEqual({
     url: 'https://consents.doppio.cl/api/v1/config?site_key=pk_example',
     version: pkg.version,
@@ -28,6 +28,17 @@ test('carga y verifica la configuración, y la conserva si la API cae', async ({
   await page.reload();
 
   expect(await state(page)).toMatchObject({ status: 'ready', source: 'cache', failure: 'http' });
+});
+
+test('sin Ed25519 en el navegador confía en HTTPS y lo indica', async ({ page }) => {
+  await page.addInitScript(() => {
+    crypto.subtle.importKey = () =>
+      Promise.reject(new DOMException('Unrecognized algorithm', 'NotSupportedError'));
+  });
+  await visit(page, () => ({ status: 200, body: fixture.envelope }));
+
+  expect(await state(page)).toMatchObject({ status: 'ready', source: 'network', verified: false });
+  await expect(page.getByRole('dialog', { name: 'Tu privacidad nos importa' })).toBeVisible();
 });
 
 test('falla cerrado ante una configuración alterada', async ({ page }) => {

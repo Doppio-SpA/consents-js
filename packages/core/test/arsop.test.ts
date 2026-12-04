@@ -146,7 +146,7 @@ describe('formulario ARSOP', () => {
   });
 
   it('toma el color y la política de la configuración', async () => {
-    const form = mount({ status: 'ready', config, source: 'network' });
+    const form = mount({ status: 'ready', config, source: 'network', verified: true });
 
     await vi.waitFor(() => expect(form.root.querySelector('a')?.href).toBe(config.policy.url));
 

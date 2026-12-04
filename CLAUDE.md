@@ -32,7 +32,7 @@ consents-js/
 - ESLint + Prettier
 - Changesets para versionar y publicar en npm (paquetes públicos, con provenance)
 - Código y nombres en inglés; textos visibles y documentación en español
-- Sin dependencias en tiempo de ejecución salvo `@noble/ed25519` para verificar firmas
+- Sin dependencias en tiempo de ejecución: las firmas se verifican con WebCrypto. `@noble/ed25519` es solo dependencia de desarrollo, para firmar en los tests
 - Presupuesto de tamaño: el IIFE del núcleo pesa menos de 15 KB gzip (se verifica en CI)
 - Compatibilidad: navegadores con soporte vigente; sin polyfills pesados
 
@@ -45,8 +45,11 @@ consents-js/
 ## Funcionalidades del núcleo
 1. **Configuración firmada**
    - Pide `GET /api/v1/config` con la site key pública y envía `X-Consents-Library-Version` (formato X.Y.Z).
-   - Verifica la firma Ed25519 con un llavero de llaves públicas incorporadas en la librería, elegidas según `key_id`. Debe aceptar varias llaves (rotación en dos pasos).
-   - Guarda la última configuración válida en localStorage. Si la petición falla o la firma no verifica, usa la última válida. Si no hay ninguna, **falla cerrado**: bloquea todo lo no esencial y no muestra el banner.
+   - Verifica la firma Ed25519 con WebCrypto y un llavero de llaves públicas incorporadas en la librería, elegidas según `key_id`. Debe aceptar varias llaves (rotación en dos pasos).
+   - Guarda la última configuración válida en localStorage, marcada como verificada o no verificada. Una no verificada nunca reemplaza a una verificada.
+   - Firma inválida o `key_id` desconocido: descarta la respuesta y usa la última válida. Si no hay ninguna, **falla cerrado**: bloquea todo lo no esencial y no muestra el banner. Lo mismo si la petición falla.
+   - Navegador sin Ed25519 en WebCrypto: acepta la configuración recibida directamente por HTTPS desde la plataforma, sin verificar la firma, y no falla cerrado. El `key_id`, el formato y el dominio se exigen igual.
+   - La verificación fuerte de la firma vive en el plugin de WordPress (PHP con sodium).
 2. **Banner y preferencias**
    - Dibujado con DOM puro dentro de un Shadow DOM. Textos, categorías, posición y color salen de la configuración.
    - "Aceptar todo" y "Rechazar todo" con el mismo peso visual. Nada viene premarcado salvo las categorías obligatorias.

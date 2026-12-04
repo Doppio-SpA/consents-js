@@ -46,6 +46,7 @@ describe('consentimiento', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(fixture.envelope)));
     vi.spyOn(await import('../src/config/verify'), 'verifyEnvelope').mockResolvedValue({
       ok: true,
+      verified: true,
       config: JSON.parse(fixture.envelope.payload),
     });
     const reload = vi.fn();

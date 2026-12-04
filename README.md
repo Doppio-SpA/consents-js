@@ -45,12 +45,28 @@ ver [docs/publicar.md](docs/publicar.md).
 ```
 
 La librería pide la configuración a `https://consents.doppio.cl/api/v1`; `data-api-url` permite
-apuntar a otro entorno durante el desarrollo. Solo acepta respuestas firmadas con una llave de su
-llavero (`packages/core/src/keys.ts`) y cuyo dominio sea el del sitio. Si la API falla, usa la última
+apuntar a otro entorno durante el desarrollo. Solo acepta respuestas con un `key_id` de su llavero
+(`packages/core/src/keys.ts`) y cuyo dominio sea el del sitio. Si la API falla, usa la última
 configuración válida; si no hay ninguna, falla cerrado. El estado se consulta con
 `await window.DoppioConsents.ready`.
 
-Requiere HTTPS (o `localhost`), porque la verificación usa WebCrypto.
+### Verificación de la firma y navegadores
+
+La firma Ed25519 se verifica con WebCrypto. Una firma inválida descarta la respuesta.
+
+| Navegador            | Verifica la firma desde | Sin verificar, desde |
+| -------------------- | ----------------------- | -------------------- |
+| Chrome y Edge        | 137                     | 103                  |
+| Firefox              | 129                     | 101                  |
+| Safari (macOS e iOS) | 17                      | 16.4                 |
+
+En un navegador sin Ed25519, la librería **acepta la configuración sin verificar la firma** si llega
+por HTTPS desde la plataforma, y lo indica con `verified: false`. En ese caso la protección es la de
+HTTPS. Una copia sin verificar nunca reemplaza a una verificada. La verificación fuerte de la firma
+vive en el plugin de WordPress (PHP con sodium).
+
+Versiones según los datos de compatibilidad de MDN. La última columna es el mínimo aproximado que
+exigen otras funciones usadas; las pruebas automáticas solo corren en versiones actuales.
 
 ### Bloqueo de scripts
 
