@@ -29,7 +29,8 @@ npm run build
 npm run dev -w example-astro
 ```
 
-Los cambios que se publican llevan un changeset (`npm run changeset`).
+Los cambios que se publican llevan un changeset (`npm run changeset`). Para publicar una versión,
+ver [docs/publicar.md](docs/publicar.md).
 
 ## Instalación en un sitio
 

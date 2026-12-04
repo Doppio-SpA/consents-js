@@ -1,4 +1,4 @@
-import { copyFileSync, readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, rmSync } from 'node:fs';
 import { defineConfig, type Options } from 'tsup';
 import { e2eKey } from '../../e2e/signing-key';
 
@@ -21,6 +21,10 @@ async function testKeys(): Promise<Record<string, string>> {
 const outDir = e2e ? 'dist-e2e' : 'dist';
 
 export default defineConfig(async () => {
+  // Que no se publiquen archivos de versiones anteriores. Se limpia aquí y no con `clean`, porque
+  // las dos compilaciones corren en paralelo sobre la misma carpeta.
+  rmSync(new URL(`./${outDir}`, import.meta.url), { recursive: true, force: true });
+
   const define = {
     __VERSION__: JSON.stringify(version),
     __TEST_KEYS__: JSON.stringify(await testKeys()),

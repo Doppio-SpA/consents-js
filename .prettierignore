@@ -8,3 +8,4 @@ examples/astro/README.md
 examples/astro/public/
 *.astro
 dist-e2e/
+CHANGELOG.md

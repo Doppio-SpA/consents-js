@@ -29,7 +29,8 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup"
+    "build": "tsup",
+    "prepublishOnly": "node ../../scripts/check-release.js && npm run build"
   },
   "dependencies": {
     "@noble/ed25519": "^3.2.0"

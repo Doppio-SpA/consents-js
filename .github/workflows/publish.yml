@@ -1,0 +1,29 @@
+name: Publicar
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+  # Trusted publishing y provenance, sin tokens guardados.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Trusted publishing necesita npm 11.5.1 o posterior, que viene con Node 24.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - name: El tag coincide con la versión del paquete
+        run: test "$GITHUB_REF_NAME" = "$(node -p "require('./packages/core/package.json').version")"
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e
+      - run: npm publish -w @doppio/consents
