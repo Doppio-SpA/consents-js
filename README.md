@@ -135,6 +135,27 @@ en la siguiente carga o decisión; solo se descarta si la plataforma rechaza los
 ofrece una clave de idempotencia, un reintento puede duplicar un registro cuya respuesta se perdió, y
 un registro reintentado queda con la hora en que llega.
 
+### Formulario ARSOP
+
+```html
+<doppio-arsop-form></doppio-arsop-form>
+```
+
+Envía la solicitud a `POST /api/v1/arsop/requests` y muestra el código de seguimiento. Funciona aunque
+la configuración no cargue, y **no guarda en el navegador** lo que la persona escribe: si el envío
+falla, lo escrito sigue en pantalla, pero no se reintenta solo.
+
+Se puede ajustar desde el sitio con `::part()`: `form`, `field`, `label`, `input`, `error`, `alert`,
+`policy`, `button`, `success` y `code`.
+
+```css
+doppio-arsop-form::part(form) {
+  padding: 0;
+}
+```
+
+Los textos son fijos, porque la plataforma todavía no los entrega.
+
 Google Consent Mode v2 y Tag Manager: [docs/gtm.md](docs/gtm.md).
 
 ## Licencia

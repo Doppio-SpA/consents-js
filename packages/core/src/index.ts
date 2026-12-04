@@ -1,3 +1,4 @@
+import { defineArsopForm } from './arsop/form';
 import { createActivator } from './blocking/activate';
 import { createEmbeds, type Embeds } from './blocking/embeds';
 import { installGuard, type Guard } from './blocking/guard';
@@ -187,7 +188,10 @@ export function createConsents(
       });
 
       const baseUrl = apiUrl.replace(/\/+$/, '');
-      if (siteKey) recorder = createRecorder(siteKey, baseUrl);
+      if (siteKey) {
+        recorder = createRecorder(siteKey, baseUrl);
+        defineArsopForm({ siteKey, apiUrl: baseUrl, ready });
+      }
 
       const loading: Promise<ConfigState> = siteKey
         ? loadConfig({

@@ -1,7 +1,7 @@
 import type { SiteConfig } from '../config/types';
 import { REQUIRED_CATEGORY, type Consent } from '../consent/store';
 import { palette } from './color';
-import { button, element, shadowHost } from './element';
+import { button, element, policyUrl, shadowHost } from './element';
 import { STYLES } from './styles';
 
 export const HOST_ID = 'doppio-consents';
@@ -39,16 +39,6 @@ function icon(): SVGElement {
   path.setAttribute('d', 'M4 7h9m4 0h3M4 17h3m4 0h9M15 4v6M9 14v6');
   svg.append(path);
   return svg;
-}
-
-function policyUrl(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url, location.href);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null;
-  } catch {
-    return null;
-  }
 }
 
 /** Los textos de la configuración se insertan siempre como texto, nunca como HTML. */
