@@ -81,13 +81,30 @@ patrones de la configuración. Límites:
 await DoppioConsents.ready;
 DoppioConsents.get('analytics'); // false
 DoppioConsents.on('change', (consent) => {});
-DoppioConsents.save(['analytics']); // lo usará el banner
+DoppioConsents.save(['analytics']); // registra una decisión sin pasar por el banner
+DoppioConsents.openPreferences();
 ```
 
 La decisión se guarda 180 días en la cookie `doppio_consent` y deja de valer si cambia la versión de
 la política o las categorías. Al retirar una categoría ya concedida se borran las cookies que la
 configuración le asocia (por nombre exacto, hasta donde el navegador lo permite) y se recarga la
 página.
+
+### Banner y preferencias
+
+El banner aparece cuando no hay una decisión vigente. El panel se puede reabrir con el botón flotante
+(según la configuración), con `DoppioConsents.openPreferences()` o con cualquier elemento que tenga
+`data-consents-open`:
+
+```html
+<a href="#" data-consents-open>Preferencias de cookies</a>
+```
+
+Si la plataforma configura el botón como oculto, el sitio **debe** mostrar un enlace como ese.
+
+- Las categorías opcionales nunca aparecen premarcadas: `default_enabled` se ignora.
+- El enlace a la política se muestra solo si la plataforma entrega una URL.
+- Los estilos usan `adoptedStyleSheets`, así que no requieren `unsafe-inline` en `style-src`.
 
 Google Consent Mode v2 y Tag Manager: [docs/gtm.md](docs/gtm.md).
 

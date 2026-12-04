@@ -1,13 +1,7 @@
+import { domReady } from '../dom';
 import { BLOCKED_TYPE, type Guard } from './guard';
 
 const SELECTOR = `script[type="${BLOCKED_TYPE}"][data-consent]`;
-
-const domReady = (): Promise<void> =>
-  document.readyState === 'loading'
-    ? new Promise((done) =>
-        document.addEventListener('DOMContentLoaded', () => done(), { once: true }),
-      )
-    : Promise.resolve();
 
 /** Los navegadores no ejecutan un script al cambiarle el tipo: hay que reemplazarlo por otro. */
 function activate(blocked: HTMLScriptElement, guard: Guard): Promise<void> {

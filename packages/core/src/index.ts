@@ -7,12 +7,15 @@ import { setDefaultConsentMode, updateConsentMode } from './consent-mode';
 import { deleteCookies } from './consent/cookies';
 import {
   consentFor,
+  isCurrent,
   readDecision,
   REQUIRED_CATEGORY,
   writeDecision,
   type Consent,
 } from './consent/store';
+import { domReady } from './dom';
 import { KEYRING } from './keys';
+import { createBanner, type Banner } from './ui/banner';
 import { version } from './version';
 
 export type { ConfigState, FailureReason } from './config/load';
@@ -43,6 +46,8 @@ export interface Consents {
    * cookies y recarga la página. Devuelve `false` si no hay configuración.
    */
   save(categories: string[]): boolean;
+  /** Abre el panel de preferencias. Antes de `ready`, se abre apenas haya configuración. */
+  openPreferences(): void;
   /** Avisa cada vez que cambia lo concedido. Devuelve la función para dejar de escuchar. */
   on(event: 'change', listener: ChangeListener): () => void;
 }
@@ -67,7 +72,54 @@ export function createConsents(
   let guard: Guard | undefined;
   let activateScripts: (() => Promise<void>) | undefined;
 
+  let banner: Banner | undefined;
+  let openRequested = false;
+  // La decisión de esta página vale aunque el navegador no haya guardado la cookie.
+  let decided = false;
+
   const get = (category: string): boolean => consent[category] === true;
+
+  const openPreferences = (): void => {
+    if (banner) banner.openPreferences();
+    else openRequested = true;
+  };
+
+  const mountBanner = async (current: SiteConfig): Promise<void> => {
+    await domReady();
+    banner = createBanner(current, {
+      getConsent: () => consent,
+      isDecided: () => decided,
+      save: (categories) => void save(categories),
+    });
+    if (openRequested) banner.openPreferences();
+  };
+
+  const save = (categories: string[]): boolean => {
+    if (!config) return false;
+
+    const known = config.banner.categories.map((category) => category.key);
+    const accepted = categories.filter((key) => known.includes(key));
+    const next = consentFor(config, writeDecision(config, accepted));
+    const revoked = granted(consent).filter((key) => !next[key]);
+    decided = true;
+    apply(config, next);
+    banner?.refresh();
+
+    if (revoked.length === 0) {
+      void activateScripts?.();
+      return true;
+    }
+
+    // Un script ya ejecutado no se puede deshacer: se limpian sus cookies y se recarga.
+    deleteCookies(
+      config.banner.scripts
+        .filter((script) => revoked.includes(script.category))
+        .flatMap((script) => script.cookies ?? []),
+      location.hostname,
+    );
+    environment.reload();
+    return true;
+  };
 
   const apply = (current: SiteConfig, next: Consent): void => {
     const changed = granted(next).sort().join() !== granted(consent).sort().join();
@@ -89,8 +141,11 @@ export function createConsents(
     if (state.status === 'ready') {
       config = state.config;
       guard?.setRules(toRules(config.banner.scripts));
-      apply(config, consentFor(config, readDecision()));
+      const decision = readDecision();
+      decided = decision !== null && isCurrent(decision, config);
+      apply(config, consentFor(config, decision));
       void activateScripts?.();
+      void mountBanner(config);
     }
     resolve(state);
   };
@@ -109,6 +164,13 @@ export function createConsents(
       guard = installGuard(get);
       guard.setRules(cachedRules(siteKey));
       activateScripts = createActivator(get, guard);
+      document.addEventListener('click', (event) => {
+        const target =
+          event.target instanceof Element && event.target.closest('[data-consents-open]');
+        if (!target) return;
+        event.preventDefault();
+        openPreferences();
+      });
 
       const loading: Promise<ConfigState> = siteKey
         ? loadConfig({
@@ -123,36 +185,8 @@ export function createConsents(
 
       return ready;
     },
-    save(categories: string[]) {
-      if (!config) return false;
-
-      const next = consentFor(
-        config,
-        writeDecision(
-          config,
-          categories.filter((key) =>
-            config?.banner.categories.some((category) => category.key === key),
-          ),
-        ),
-      );
-      const revoked = granted(consent).filter((key) => !next[key]);
-      apply(config, next);
-
-      if (revoked.length === 0) {
-        void activateScripts?.();
-        return true;
-      }
-
-      // Un script ya ejecutado no se puede deshacer: se limpian sus cookies y se recarga.
-      deleteCookies(
-        config.banner.scripts
-          .filter((script) => revoked.includes(script.category))
-          .flatMap((script) => script.cookies ?? []),
-        location.hostname,
-      );
-      environment.reload();
-      return true;
-    },
+    save,
+    openPreferences,
     on(_event: 'change', listener: ChangeListener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
