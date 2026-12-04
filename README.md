@@ -37,6 +37,20 @@ Los cambios que se publican llevan un changeset (`npm run changeset`).
 - El archivo se sirve desde el propio sitio, nunca desde un CDN externo.
 - El nombre del archivo publicado lleva la versión (`consents-X.Y.Z.js`).
 
+### Configuración
+
+```html
+<script src="/vendor/consents-X.Y.Z.js" data-site-key="pk_…"></script>
+```
+
+La librería pide la configuración a `https://consents.doppio.cl/api/v1`; `data-api-url` permite
+apuntar a otro entorno durante el desarrollo. Solo acepta respuestas firmadas con una llave de su
+llavero (`packages/core/src/keys.ts`) y cuyo dominio sea el del sitio. Si la API falla, usa la última
+configuración válida; si no hay ninguna, falla cerrado. El estado se consulta con
+`await window.DoppioConsents.ready`.
+
+Requiere HTTPS (o `localhost`), porque la verificación usa WebCrypto.
+
 ## Licencia
 
 [MIT](LICENSE) © Doppio SpA

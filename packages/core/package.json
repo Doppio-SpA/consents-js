@@ -30,5 +30,8 @@
   },
   "scripts": {
     "build": "tsup"
+  },
+  "dependencies": {
+    "@noble/ed25519": "^3.2.0"
   }
 }

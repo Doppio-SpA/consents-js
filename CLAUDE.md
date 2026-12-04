@@ -13,7 +13,7 @@ Primer sitio piloto: doppio.cl (Astro). En los sitios que no son WordPress, los 
 El README de la plataforma (repo `Doppio-SpA/consents`) define los endpoints, la autenticación, los campos, los códigos de error y el formato de la firma. Ese repo es SOLO de lectura desde aquí.
 
 - No inventes endpoints, campos ni formatos. Si la librería necesita algo que la plataforma no ofrece, detente y descríbelo como un cambio pendiente en la plataforma.
-- La serialización canónica del payload firmado debe ser idéntica a la de la plataforma (revisa su implementación de firma). Agrega un test con un payload y una firma reales generados por la plataforma.
+- La firma se verifica sobre los bytes exactos de `payload`, tal como llegan; la librería no lo vuelve a serializar. Mantén un test con un payload y una firma reales generados por la plataforma.
 
 ## Estructura del monorepo
 ```
@@ -69,6 +69,7 @@ consents-js/
 8. **Política de privacidad**
    - Web component `<doppio-policy>` que muestra la versión vigente (o enlaza a su URL), según lo que entregue la plataforma.
 9. **API pública**
+   - En el navegador el global es `window.DoppioConsents` (lo exige la plataforma); en ESM se importa como `consents`.
    - `consents.get(category)`, `consents.getAll()`, `consents.openPreferences()`, `consents.on('change', fn)` y `consents.version`. Tipada en TypeScript.
 
 ## Fuera de alcance por ahora

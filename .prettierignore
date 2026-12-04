@@ -7,3 +7,4 @@ examples/astro/AGENTS.md
 examples/astro/README.md
 examples/astro/public/
 *.astro
+dist-e2e/
