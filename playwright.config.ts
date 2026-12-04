@@ -7,7 +7,16 @@ export default defineConfig({
   testMatch: '*.spec.ts',
   forbidOnly: !!process.env.CI,
   use: { baseURL: url },
-  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  projects: [
+    { name: 'chromium', use: devices['Desktop Chrome'] },
+    // La CI cubre los tres motores; en local basta Chromium.
+    ...(process.env.CI
+      ? [
+          { name: 'firefox', use: devices['Desktop Firefox'] },
+          { name: 'webkit', use: devices['Desktop Safari'] },
+        ]
+      : []),
+  ],
   webServer: {
     command:
       'npm run build && npm run build -w example-astro && npm run preview -w example-astro -- --port 4329',
