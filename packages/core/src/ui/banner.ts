@@ -1,6 +1,7 @@
 import type { SiteConfig } from '../config/types';
 import { REQUIRED_CATEGORY, type Consent } from '../consent/store';
 import { palette } from './color';
+import { button, element, shadowHost } from './element';
 import { STYLES } from './styles';
 
 export const HOST_ID = 'doppio-consents';
@@ -16,25 +17,6 @@ export interface Banner {
   openPreferences(): void;
   /** Refleja una decisión nueva: cierra el panel y esconde el banner. */
   refresh(): void;
-}
-
-type Attributes = Record<string, string>;
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attributes: Attributes = {},
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-  node.append(...children);
-  return node;
-}
-
-function button(text: string, className: string, onClick: () => void): HTMLButtonElement {
-  const node = element('button', { type: 'button', class: className }, text);
-  node.addEventListener('click', onClick);
-  return node;
 }
 
 function icon(): SVGElement {
@@ -74,17 +56,8 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
   const { texts, categories, appearance } = config.banner;
   const text = (key: string): string => texts[key] ?? '';
 
-  const host = element('div', { id: HOST_ID });
-  const root = host.attachShadow({ mode: 'open' });
-  // Hoja construida: no exige `unsafe-inline` en la política de seguridad del sitio.
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(STYLES);
-  root.adoptedStyleSheets = [sheet];
-
-  const { primary, onPrimary, edge } = palette(appearance.primary_color);
-  host.style.setProperty('--primary', primary);
-  host.style.setProperty('--on-primary', onPrimary);
-  host.style.setProperty('--edge', edge);
+  const { host, root } = shadowHost(STYLES, palette(appearance.primary_color));
+  host.id = HOST_ID;
 
   const acceptAll = () => actions.save(categories.map((category) => category.key));
   const rejectAll = () => actions.save([]);

@@ -75,6 +75,23 @@ patrones de la configuración. Límites:
 - Al activar un script bloqueado se conservan `onload` y `onerror`, pero no los agregados con
   `addEventListener`.
 
+### Contenido incrustado
+
+```html
+<iframe
+  data-consent="marketing"
+  data-src="https://www.youtube-nocookie.com/embed/…"
+  title="…"
+></iframe>
+```
+
+Mientras la categoría no esté concedida, en su lugar se muestra un aviso con un botón para aceptarla.
+Aceptar desde el aviso registra una decisión con lo ya concedido más esa categoría.
+
+Usa siempre `data-src`: con `src`, el navegador puede contactar al tercero antes de que la librería
+lo vacíe. Sin configuración válida, el iframe queda vacío y no hay botón. Los textos del aviso son
+fijos, porque la plataforma todavía no los entrega.
+
 ### Consentimiento
 
 ```js

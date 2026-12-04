@@ -1,4 +1,5 @@
 import { createActivator } from './blocking/activate';
+import { createEmbeds, type Embeds } from './blocking/embeds';
 import { installGuard, type Guard } from './blocking/guard';
 import { DEFAULT_API_URL, loadConfig, type ConfigState } from './config/load';
 import { cachedRules, toRules } from './config/rules';
@@ -79,6 +80,7 @@ export function createConsents(
   let banner: Banner | undefined;
   let openRequested = false;
   let recorder: Recorder | undefined;
+  let embeds: Embeds | undefined;
   // La decisión de esta página vale aunque el navegador no haya guardado la cookie.
   let decided = false;
 
@@ -133,6 +135,7 @@ export function createConsents(
     const changed = granted(next).sort().join() !== granted(consent).sort().join();
     consent = next;
     updateConsentMode(current, next);
+    embeds?.refresh();
     if (!changed) return;
 
     for (const listener of listeners) {
@@ -154,6 +157,8 @@ export function createConsents(
       apply(config, consentFor(config, decision));
       void activateScripts?.();
       void mountBanner(config);
+      // Aceptar desde un aviso es una decisión: lo ya concedido más esa categoría.
+      void embeds?.configure(config, (category) => void save([...granted(consent), category]));
     }
     resolve(state);
   };
@@ -172,6 +177,7 @@ export function createConsents(
       guard = installGuard(get);
       guard.setRules(cachedRules(siteKey));
       activateScripts = createActivator(get, guard);
+      embeds = createEmbeds(get);
       document.addEventListener('click', (event) => {
         const target =
           event.target instanceof Element && event.target.closest('[data-consents-open]');

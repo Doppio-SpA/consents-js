@@ -1,6 +1,7 @@
 // Medidas en px: `rem` dependería del tamaño de letra del sitio.
 export const STYLES = `
 :host { all: initial; }
+:host([data-doppio-embed]) .box { min-height: inherit; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 .box { color: #111827; background: #fff; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; border: 1px solid #d1d5db; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); padding: 20px; overflow: auto; max-height: calc(100vh - 24px); }
@@ -22,6 +23,8 @@ input:disabled { cursor: default; }
 label { display: block; font-weight: 600; cursor: pointer; }
 .tag { font-weight: 400; font-style: italic; }
 .policy { margin-top: 8px; }
+.embed { height: 100%; min-height: inherit; max-height: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.embed .choice { flex: none; }
 .reopen { position: fixed; z-index: 2147483647; bottom: 16px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: var(--on-primary); background: var(--primary); border: 2px solid var(--edge); border-radius: 50%; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); cursor: pointer; }
 .bottom_right.reopen { right: 16px; }
 .bottom_left.reopen { left: 16px; width: 48px; bottom: 16px; }

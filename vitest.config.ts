@@ -11,7 +11,11 @@ export default defineConfig({
     environment: 'happy-dom',
     environmentOptions: {
       happyDOM: {
-        settings: { disableJavaScriptFileLoading: true, handleDisabledFileLoadingAsSuccess: true },
+        settings: {
+          disableJavaScriptFileLoading: true,
+          disableIframePageLoading: true,
+          handleDisabledFileLoadingAsSuccess: true,
+        },
       },
     },
     include: ['packages/*/test/**/*.test.ts'],
