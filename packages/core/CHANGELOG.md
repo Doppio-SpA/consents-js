@@ -1,0 +1,20 @@
+# @doppio/consents
+
+## 0.1.0
+
+### Minor Changes
+
+- 34c9683: Banner y panel de preferencias accesibles, botón para reabrirlos, `openPreferences()` y `data-consents-open`.
+- b6cfcec: Adaptador de Astro (`@doppio/consents/astro`), compatible con View Transitions. El banner se vuelve a insertar cuando una navegación reemplaza el `body`.
+- 4a2e215: Decisión de consentimiento (`get`, `getAll`, `save`, `on`), bloqueo de scripts marcados y por patrones, y Google Consent Mode v2.
+- e31819c: Registro de cada decisión en `POST /api/v1/consents`, con identificador anónimo y reintentos.
+- e6cf557: La firma se verifica con WebCrypto, sin dependencias en tiempo de ejecución. En navegadores sin Ed25519 se acepta la configuración recibida por HTTPS y se marca como no verificada.
+- c0670da: Carga de la configuración firmada: verificación Ed25519, copia de la última configuración válida y fallo cerrado. El global pasa a ser `window.DoppioConsents`.
+- primera versión
+- 3a3f18c: Bloqueo de contenido incrustado: los `<iframe data-consent>` muestran un aviso hasta que se acepta su categoría.
+- a3bad71: Formulario de solicitudes ARSOP: `<doppio-arsop-form>`.
+- 678d843: Política de privacidad: `<doppio-policy>` y lectura dentro del panel de preferencias. El banner inferior ya no tapa el final de la página.
+
+### Patch Changes
+
+- 4665619: Llave pública de producción en el llavero.
