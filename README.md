@@ -2,7 +2,11 @@
 
 Consentimiento de cookies y solicitudes ARSOP para sitios web, bajo la Ley 21.719 de Chile.
 
-> **En desarrollo.** Todavía no hay una versión publicada en npm.
+> **Versión inicial (0.x).** La API todavía puede cambiar entre versiones menores.
+
+```sh
+npm install @doppio/consents
+```
 
 ## Estructura
 
@@ -33,6 +37,9 @@ Los cambios que se publican llevan un changeset (`npm run changeset`). Para publ
 ver [docs/publicar.md](docs/publicar.md).
 
 ## Instalación en un sitio
+
+El sitio necesita su configuración **publicada** en la plataforma. Sin ella la librería falla
+cerrado: bloquea todo lo no esencial y no muestra el banner.
 
 - El núcleo se carga como script clásico, síncrono y primero en el `<head>`.
 - El archivo se sirve desde el propio sitio, nunca desde un CDN externo.
