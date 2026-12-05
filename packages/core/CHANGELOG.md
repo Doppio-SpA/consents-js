@@ -1,5 +1,12 @@
 # @doppio-spa/consents
 
+## 0.1.1
+
+### Patch Changes
+
+- eeb0163: El paquete se publica como `@doppio-spa/consents`, en la organización de Doppio en npm.
+- nombre del paquete en npm
+
 ## 0.1.0
 
 > Esta versión no llegó a publicarse en npm: el paquete pasó a llamarse `@doppio-spa/consents`.
