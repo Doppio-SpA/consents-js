@@ -19,10 +19,20 @@
       "import": "./dist/index.js"
     },
     "./iife": "./dist/consents.iife.js",
+    "./astro": {
+      "types": "./dist/astro.d.ts",
+      "import": "./dist/astro.js"
+    },
+    "./astro/client": {
+      "types": "./dist/astro-client.d.ts",
+      "import": "./dist/astro-client.js"
+    },
+    "./astro/DoppioConsents.astro": "./astro/DoppioConsents.astro",
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.ts",
   "files": [
+    "astro",
     "dist"
   ],
   "publishConfig": {
@@ -31,5 +41,23 @@
   "scripts": {
     "build": "tsup",
     "prepublishOnly": "node ../../scripts/check-release.js && npm run build"
+  },
+  "keywords": [
+    "astro-component",
+    "astro-integration",
+    "cookies",
+    "consent",
+    "ley-21719"
+  ],
+  "peerDependencies": {
+    "astro": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "astro": "^7.4.14"
   }
 }

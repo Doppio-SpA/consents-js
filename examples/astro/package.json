@@ -9,9 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "predev": "node scripts/copy-consents.js",
-    "prebuild": "node scripts/copy-consents.js"
+    "astro": "astro"
   },
   "dependencies": {
     "astro": "^7.4.14",

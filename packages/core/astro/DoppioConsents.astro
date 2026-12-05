@@ -1,0 +1,32 @@
+---
+/// <reference path="./virtual.d.ts" />
+// Requiere la integración `@doppio/consents/astro` en `astro.config`.
+import { src } from 'virtual:doppio-consents';
+
+interface Props {
+	/** Llave pública del sitio (`pk_…`). */
+	siteKey: string;
+	/** Solo para desarrollo; por defecto, la API de producción. */
+	apiUrl?: string | undefined;
+}
+
+const { siteKey, apiUrl } = Astro.props;
+---
+
+<script is:inline src={src} data-site-key={siteKey} data-api-url={apiUrl}></script>
+<script is:inline>
+	// View Transitions: Astro no debe ejecutar por su cuenta lo que activa la librería, y un script
+	// que ya corrió en esta visita no se repite, igual que cualquier otro script en Astro.
+	document.addEventListener('astro:before-swap', (event) => {
+		const key = (script) => script.getAttribute('src') ?? script.textContent;
+		const ran = new Set(Array.from(document.querySelectorAll('script[data-consent-activated]'), key));
+
+		for (const script of event.newDocument.querySelectorAll('script[type="text/plain"][data-consent]')) {
+			script.setAttribute('data-astro-exec', '');
+			if (!script.hasAttribute('data-astro-rerun') && ran.has(key(script))) {
+				script.setAttribute('data-consent-activated', script.getAttribute('data-consent'));
+				script.removeAttribute('data-consent');
+			}
+		}
+	});
+</script>

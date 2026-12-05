@@ -10,4 +10,6 @@ en el `<head>`:
 <script src="/vendor/consents-X.Y.Z.js" data-site-key="pk_…"></script>
 ```
 
+En Astro se usa el adaptador `@doppio/consents/astro`.
+
 Documentación: <https://github.com/Doppio-SpA/consents-js#readme>

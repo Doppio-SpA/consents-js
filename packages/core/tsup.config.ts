@@ -33,7 +33,11 @@ export default defineConfig(async () => {
 
   const esbuildPlugins = [compactStyles];
   const esm: Options = {
-    entry: { index: 'src/index.ts' },
+    entry: {
+      index: 'src/index.ts',
+      astro: 'src/astro/integration.ts',
+      'astro-client': 'src/astro/client.ts',
+    },
     format: ['esm'],
     dts: true,
     define,

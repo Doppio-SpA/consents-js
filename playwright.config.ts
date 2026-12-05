@@ -19,7 +19,7 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      'npm run build && npm run build -w example-astro && npm run preview -w example-astro -- --port 4329',
+      'CONSENTS_E2E=0 npm run build && npm run build && npm run build -w example-astro && npm run preview -w example-astro -- --port 4329',
     url,
     reuseExistingServer: false,
     // Astro pasa a segundo plano si detecta un agente; Playwright necesita el proceso en primer plano.

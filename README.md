@@ -2,7 +2,7 @@
 
 Consentimiento de cookies y solicitudes ARSOP para sitios web, bajo la Ley 21.719 de Chile.
 
-> **En desarrollo.** Todavía no hay una versión publicada ni funcionalidades utilizables.
+> **En desarrollo.** Todavía no hay una versión publicada en npm.
 
 ## Estructura
 
@@ -37,6 +37,38 @@ ver [docs/publicar.md](docs/publicar.md).
 - El núcleo se carga como script clásico, síncrono y primero en el `<head>`.
 - El archivo se sirve desde el propio sitio, nunca desde un CDN externo.
 - El nombre del archivo publicado lleva la versión (`consents-X.Y.Z.js`).
+
+### Astro
+
+Funciona con Astro 4 o superior, en sitios estáticos.
+
+```js
+// astro.config.mjs
+import consents from '@doppio/consents/astro';
+
+export default defineConfig({ integrations: [consents()] });
+```
+
+```astro
+---
+import DoppioConsents from '@doppio/consents/astro/DoppioConsents.astro';
+---
+
+<head>
+  <DoppioConsents siteKey="pk_…" />
+  <!-- el resto del head, incluidos los scripts de terceros -->
+</head>
+```
+
+- La integración publica `vendor/consents-X.Y.Z.js` en tu sitio, en desarrollo y en el build, sin
+  escribir en `public/`.
+- El componente tiene que ser **lo primero del `<head>`**: no puede bloquear lo que va antes.
+- En el navegador, la API tipada se obtiene con
+  `getConsents()` desde `@doppio/consents/astro/client`. No importes `consents` desde el paquete:
+  crearía una segunda instancia sin configuración.
+- Con View Transitions (`<ClientRouter />` o `<ViewTransitions />`), el banner se conserva y los
+  scripts marcados que ya corrieron no se repiten, salvo que tengan `data-astro-rerun`. Pon el
+  componente en todas las páginas, normalmente en el layout.
 
 ### Configuración
 

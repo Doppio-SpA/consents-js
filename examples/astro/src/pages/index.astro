@@ -1,5 +1,6 @@
 ---
-import pkg from '@doppio/consents/package.json';
+import DoppioConsents from '@doppio/consents/astro/DoppioConsents.astro';
+import { ClientRouter } from 'astro:transitions';
 
 // Sin variables de entorno se usa la API de producción y una site key de ejemplo.
 const siteKey = import.meta.env.PUBLIC_CONSENTS_SITE_KEY ?? 'pk_example';
@@ -8,12 +9,13 @@ const apiUrl = import.meta.env.PUBLIC_CONSENTS_API_URL;
 
 <html lang="es">
 	<head>
-		<script is:inline src={`/vendor/consents-${pkg.version}.js`} data-site-key={siteKey} data-api-url={apiUrl}></script>
+		<DoppioConsents siteKey={siteKey} apiUrl={apiUrl} />
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<title>Doppio Consents — sitio de prueba</title>
+		<ClientRouter />
 		<script is:inline type="text/plain" data-consent="analytics" src="/demo/analytics.js"></script>
 		<script is:inline type="text/plain" data-consent="analytics">
 			window.demo.push('inline');
@@ -29,6 +31,7 @@ const apiUrl = import.meta.env.PUBLIC_CONSENTS_API_URL;
 	<body>
 		<main>
 			<h1>Sitio de prueba</h1>
+			<nav><a href="/otra/">Otra página</a> <a href="/derechos/">Tus derechos</a></nav>
 			<iframe data-consent="marketing" data-src="/demo/video.html" title="Video de prueba" width="560" height="315"></iframe>
 		</main>
 		<footer>

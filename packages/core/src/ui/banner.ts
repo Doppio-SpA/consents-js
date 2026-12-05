@@ -59,15 +59,13 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
     button(text('reject_all'), 'choice', rejectAll),
   ];
 
-  let position = ['bottom', 'bottom_left', 'center'].includes(appearance.position)
+  const configured = ['bottom', 'bottom_left', 'center'].includes(appearance.position)
     ? appearance.position
     : 'bottom';
-  // Centrado taparía el formulario: ejercer un derecho no puede exigir decidir antes.
-  if (position === 'center' && document.querySelector(FORM_TAG)) position = 'bottom';
+  let position = configured;
   const banner = element(
     'div',
     {
-      class: `box banner ${position}`,
       role: 'dialog',
       'aria-labelledby': 'title',
       'aria-describedby': 'description',
@@ -236,12 +234,25 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
     }
   });
 
+  const attach = (): void => {
+    // Centrado taparía el formulario: ejercer un derecho no puede exigir decidir antes.
+    position = configured === 'center' && document.querySelector(FORM_TAG) ? 'bottom' : configured;
+    banner.className = `box banner ${position}`;
+    // Primero en el `body`: quien navega con teclado llega al banner antes que al sitio.
+    document.body.prepend(host);
+    // Un diálogo que salió del documento ya no es modal.
+    if (dialog.open) dialog.close();
+    // La altura solo se conoce con el banner en el documento, y cambia con el ancho.
+    reserve();
+  };
+
   sync();
-  // Primero en el `body`: quien navega con teclado llega al banner antes que al sitio.
-  document.body.prepend(host);
-  // La altura solo se conoce con el banner en el documento, y cambia con el ancho.
-  reserve();
+  attach();
   new ResizeObserver(reserve).observe(banner);
+  // Las navegaciones sin recarga (View Transitions, Turbo) reemplazan el `body` completo.
+  new MutationObserver(() => {
+    if (!host.isConnected && document.body) attach();
+  }).observe(document.documentElement, { childList: true });
 
   return {
     openPreferences,

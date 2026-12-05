@@ -154,6 +154,18 @@ describe('banner', () => {
     expect(spacer()).toBeNull();
   });
 
+  it('vuelve a insertarse cuando reemplazan el body', async () => {
+    const { root } = mount(centered);
+    const next = document.createElement('body');
+    next.append(document.createElement('doppio-arsop-form'));
+
+    document.body.replaceWith(next);
+
+    await vi.waitFor(() => expect(next.firstElementChild?.id).toBe(HOST_ID));
+    expect(root.querySelector('.banner')?.classList.contains('bottom')).toBe(true);
+    expect(spacer()?.parentElement).toBe(next);
+  });
+
   it('baja el banner centrado en las páginas con el formulario ARSOP', () => {
     document.body.innerHTML = '<doppio-arsop-form></doppio-arsop-form>';
 

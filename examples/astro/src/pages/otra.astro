@@ -1,0 +1,31 @@
+---
+import DoppioConsents from '@doppio/consents/astro/DoppioConsents.astro';
+import { ClientRouter } from 'astro:transitions';
+
+const siteKey = import.meta.env.PUBLIC_CONSENTS_SITE_KEY ?? 'pk_example';
+const apiUrl = import.meta.env.PUBLIC_CONSENTS_API_URL;
+---
+
+<html lang="es">
+	<head>
+		<DoppioConsents siteKey={siteKey} apiUrl={apiUrl} />
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>Otra página — sitio de prueba</title>
+		<ClientRouter />
+		<script is:inline type="text/plain" data-consent="analytics" src="/demo/analytics.js"></script>
+		<script is:inline type="text/plain" data-consent="analytics">
+			window.demo.push('inline');
+		</script>
+	</head>
+	<body>
+		<main>
+			<h1>Otra página</h1>
+			<nav><a href="/">Inicio</a></nav>
+			<iframe data-consent="marketing" data-src="/demo/video.html" title="Otro video" width="560" height="315"></iframe>
+			<script is:inline type="text/plain" data-consent="analytics">
+				(window.demo = window.demo || []).push('otra');
+			</script>
+		</main>
+	</body>
+</html>

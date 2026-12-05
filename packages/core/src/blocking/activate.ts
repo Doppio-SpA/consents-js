@@ -7,6 +7,8 @@ const SELECTOR = `script[type="${BLOCKED_TYPE}"][data-consent]`;
 function activate(blocked: HTMLScriptElement, guard: Guard): Promise<void> {
   const script = document.createElement('script');
   guard.allow(script);
+  // Permite a los adaptadores reconocer lo que ya corrió.
+  script.setAttribute('data-consent-activated', blocked.getAttribute('data-consent') ?? '');
 
   for (const { name, value } of Array.from(blocked.attributes)) {
     if (name !== 'type' && name !== 'data-consent' && name !== 'data-type') {
