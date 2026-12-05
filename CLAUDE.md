@@ -19,9 +19,9 @@ El README de la plataforma (repo `Doppio-SpA/consents`) define los endpoints, la
 ```
 consents-js/
   packages/
-    core/     → @doppio/consents (IIFE + ESM + tipos; subpath /astro)
-    react/    → @doppio/consents-react (más adelante, con subpath /next)
-    vue/      → @doppio/consents-vue (solo cuando un cliente lo necesite)
+    core/     → @doppio-spa/consents (IIFE + ESM + tipos; subpath /astro)
+    react/    → @doppio-spa/consents-react (más adelante, con subpath /next)
+    vue/      → @doppio-spa/consents-vue (solo cuando un cliente lo necesite)
   examples/
     astro/    → sitio de prueba para desarrollo y tests e2e
 ```

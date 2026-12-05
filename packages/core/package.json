@@ -1,5 +1,5 @@
 {
-  "name": "@doppio/consents",
+  "name": "@doppio-spa/consents",
   "version": "0.1.0",
   "description": "Consentimiento de cookies y solicitudes ARSOP bajo la Ley 21.719 de Chile.",
   "license": "MIT",

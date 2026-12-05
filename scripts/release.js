@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const LEVELS = ['patch', 'minor', 'major'];
-const PACKAGE = '@doppio/consents';
+const PACKAGE = '@doppio-spa/consents';
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 

@@ -5,15 +5,15 @@ Consentimiento de cookies y solicitudes ARSOP para sitios web, bajo la Ley 21.71
 > **Versión inicial (0.x).** La API todavía puede cambiar entre versiones menores.
 
 ```sh
-npm install @doppio/consents
+npm install @doppio-spa/consents
 ```
 
 ## Estructura
 
-| Carpeta          | Contenido                                      |
-| ---------------- | ---------------------------------------------- |
-| `packages/core`  | `@doppio/consents`: núcleo (IIFE, ESM y tipos) |
-| `examples/astro` | Sitio de prueba para desarrollo y tests e2e    |
+| Carpeta          | Contenido                                          |
+| ---------------- | -------------------------------------------------- |
+| `packages/core`  | `@doppio-spa/consents`: núcleo (IIFE, ESM y tipos) |
+| `examples/astro` | Sitio de prueba para desarrollo y tests e2e        |
 
 ## Desarrollo
 
@@ -51,14 +51,14 @@ Funciona con Astro 4 o superior, en sitios estáticos.
 
 ```js
 // astro.config.mjs
-import consents from '@doppio/consents/astro';
+import consents from '@doppio-spa/consents/astro';
 
 export default defineConfig({ integrations: [consents()] });
 ```
 
 ```astro
 ---
-import DoppioConsents from '@doppio/consents/astro/DoppioConsents.astro';
+import DoppioConsents from '@doppio-spa/consents/astro/DoppioConsents.astro';
 ---
 
 <head>
@@ -71,7 +71,7 @@ import DoppioConsents from '@doppio/consents/astro/DoppioConsents.astro';
   escribir en `public/`.
 - El componente tiene que ser **lo primero del `<head>`**: no puede bloquear lo que va antes.
 - En el navegador, la API tipada se obtiene con
-  `getConsents()` desde `@doppio/consents/astro/client`. No importes `consents` desde el paquete:
+  `getConsents()` desde `@doppio-spa/consents/astro/client`. No importes `consents` desde el paquete:
   crearía una segunda instancia sin configuración.
 - Con View Transitions (`<ClientRouter />` o `<ViewTransitions />`), el banner se conserva y los
   scripts marcados que ya corrieron no se repiten, salvo que tengan `data-astro-rerun`. Pon el

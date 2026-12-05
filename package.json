@@ -11,7 +11,7 @@
     "examples/*"
   ],
   "scripts": {
-    "build": "npm run build -w @doppio/consents",
+    "build": "npm run build -w @doppio-spa/consents",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "tsc -p packages/core && tsc -p tsconfig.json",

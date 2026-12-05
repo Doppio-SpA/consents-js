@@ -24,7 +24,7 @@ La configuración de trusted publishing se hace desde los ajustes de un paquete 
    ```sh
    git switch --detach X.Y.Z
    npm ci
-   npm publish -w @doppio/consents
+   npm publish -w @doppio-spa/consents
    git switch main
    ```
 

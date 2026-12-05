@@ -1,11 +1,13 @@
-# @doppio/consents
+# @doppio-spa/consents
 
 ## 0.1.0
+
+> Esta versión no llegó a publicarse en npm: el paquete pasó a llamarse `@doppio-spa/consents`.
 
 ### Minor Changes
 
 - 34c9683: Banner y panel de preferencias accesibles, botón para reabrirlos, `openPreferences()` y `data-consents-open`.
-- b6cfcec: Adaptador de Astro (`@doppio/consents/astro`), compatible con View Transitions. El banner se vuelve a insertar cuando una navegación reemplaza el `body`.
+- b6cfcec: Adaptador de Astro (`@doppio-spa/consents/astro`), compatible con View Transitions. El banner se vuelve a insertar cuando una navegación reemplaza el `body`.
 - 4a2e215: Decisión de consentimiento (`get`, `getAll`, `save`, `on`), bloqueo de scripts marcados y por patrones, y Google Consent Mode v2.
 - e31819c: Registro de cada decisión en `POST /api/v1/consents`, con identificador anónimo y reintentos.
 - e6cf557: La firma se verifica con WebCrypto, sin dependencias en tiempo de ejecución. En navegadores sin Ed25519 se acepta la configuración recibida por HTTPS y se marca como no verificada.

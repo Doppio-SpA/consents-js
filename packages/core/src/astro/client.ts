@@ -9,7 +9,7 @@ declare global {
 }
 
 /**
- * La instancia que instaló `<DoppioConsents />`. Importar `consents` desde `@doppio/consents`
+ * La instancia que instaló `<DoppioConsents />`. Importar `consents` desde `@doppio-spa/consents`
  * crearía una segunda, sin configuración. Solo para el navegador.
  */
 export function getConsents(): Consents {

@@ -1,6 +1,6 @@
 // @ts-check
-import consents from '@doppio/consents/astro';
-import pkg from '@doppio/consents/package.json' with { type: 'json' };
+import consents from '@doppio-spa/consents/astro';
+import pkg from '@doppio-spa/consents/package.json' with { type: 'json' };
 import { defineConfig } from 'astro/config';
 import { copyFileSync } from 'node:fs';
 

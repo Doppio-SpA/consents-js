@@ -15,7 +15,7 @@ export default function doppioConsents(): AstroIntegration {
   const library = new URL('./consents.iife.js', import.meta.url);
 
   return {
-    name: '@doppio/consents',
+    name: '@doppio-spa/consents',
     hooks: {
       'astro:config:setup': ({ config, updateConfig }) => {
         const src = `${config.base.replace(/\/*$/, '/')}${FILE}`;
