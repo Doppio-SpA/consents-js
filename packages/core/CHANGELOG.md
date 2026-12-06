@@ -1,5 +1,12 @@
 # @doppio-spa/consents
 
+## 0.1.2
+
+### Patch Changes
+
+- UUID sin depender de contexto seguro
+- 846000c: El identificador anónimo ya no depende de un contexto seguro: si `crypto.randomUUID()` no está disponible, el UUID v4 se genera con `crypto.getRandomValues()`.
+
 ## 0.1.1
 
 ### Patch Changes
