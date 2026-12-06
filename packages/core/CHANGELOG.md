@@ -1,5 +1,11 @@
 # @doppio-spa/consents
 
+## 0.3.0
+
+### Minor Changes
+
+- eca9221: Reabrir las preferencias también con la clase `consents-open`, además de `data-consents-open`, para WordPress, Elementor, Gutenberg y menús, que no permiten atributos `data-*`.
+
 ## 0.2.1
 
 ### Patch Changes
