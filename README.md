@@ -210,8 +210,11 @@ Si la plataforma configura el botón como oculto, el sitio **debe** mostrar un e
 
 - Las categorías opcionales nunca aparecen premarcadas: `default_enabled` se ignora.
 - Si la política no tiene URL, el enlace del panel muestra su contenido dentro del mismo panel.
-- Mientras el banner está abajo, se agrega al final del `body` un espacio de su altura. En las páginas
-  con `<doppio-arsop-form>`, un banner configurado al centro se muestra abajo.
+- Si el banner es una barra abajo, o una tarjeta que ocupa todo el ancho (móvil), se agrega al final del
+  `body` un espacio de su altura mientras está visible, y desaparece al decidir. Una tarjeta flotante en
+  escritorio y el banner centrado no agregan nada. El `padding-bottom` del `body` no se modifica.
+- En las páginas con `<doppio-arsop-form>`, un banner configurado al centro se muestra abajo, y mientras
+  no haya decisión se reserva espacio al final aunque sea una tarjeta, para no tapar el botón de enviar.
 - Los estilos usan `adoptedStyleSheets`, así que no requieren `unsafe-inline` en `style-src`.
 
 ### Registro de consentimiento

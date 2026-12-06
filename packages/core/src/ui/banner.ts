@@ -178,10 +178,19 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
 
   let opener: HTMLElement | null = null;
 
-  // Mientras el banner esté abajo, el final de la página debe poder verse por encima de él.
+  // Espacio al final de la página para que el banner no tape su último contenido. Solo se
+  // reserva cuando el banner es una barra (o una tarjeta que ocupa todo el ancho, como en móvil),
+  // o cuando hay un formulario ARSOP que no puede quedar tapado. Va en un elemento propio:
+  // el `padding-bottom` del `body` es del sitio y no se toca.
   const spacer = element('div', { 'data-doppio-spacer': '', 'aria-hidden': 'true' });
   const reserve = (): void => {
-    if (banner.hidden || position === 'center') {
+    const asBar = position === 'bottom' || banner.offsetWidth >= window.innerWidth - 24;
+    const needed =
+      host.isConnected &&
+      !banner.hidden &&
+      position !== 'center' &&
+      (asBar || document.querySelector(FORM_TAG) !== null);
+    if (!needed) {
       spacer.remove();
       return;
     }
@@ -242,13 +251,15 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
     document.body.prepend(host);
     // Un diálogo que salió del documento ya no es modal.
     if (dialog.open) dialog.close();
-    // La altura solo se conoce con el banner en el documento, y cambia con el ancho.
+    // El alto y el ancho solo se conocen con el banner en el documento.
     reserve();
   };
 
   sync();
   attach();
-  new ResizeObserver(reserve).observe(banner);
+  // El banner cambia de tamaño con el ancho de la pantalla (móvil, giro) y con su contenido.
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(reserve).observe(banner);
+  window.addEventListener('resize', reserve);
   // Las navegaciones sin recarga (View Transitions, Turbo) reemplazan el `body` completo.
   new MutationObserver(() => {
     if (!host.isConnected && document.body) attach();

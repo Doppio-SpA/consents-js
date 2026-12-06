@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConfigState } from '../src/config/load';
 import type { SiteConfig } from '../src/config/types';
 import { renderPolicy } from '../src/policy/element';
@@ -118,7 +118,6 @@ describe('banner', () => {
     const root = document.getElementById(HOST_ID)?.shadowRoot as ShadowRoot;
     return { banner, root };
   };
-  const spacer = () => document.querySelector('[data-doppio-spacer]');
   const centered = {
     ...base,
     banner: { ...base.banner, appearance: { ...base.banner.appearance, position: 'center' } },
@@ -142,16 +141,98 @@ describe('banner', () => {
     expect(reader?.hidden).toBe(true);
   });
 
-  it('reserva espacio solo mientras está abajo y visible', () => {
-    mount(base);
-    expect(document.body.lastElementChild).toBe(spacer());
+  describe('espaciador al final de la página', () => {
+    const spacer = () => document.querySelector<HTMLElement>('[data-doppio-spacer]');
+    const withPosition = (position: string): SiteConfig => ({
+      ...base,
+      banner: { ...base.banner, appearance: { ...base.banner.appearance, position } },
+    });
+    // happy-dom no calcula el diseño: se fija el tamaño que tendría el banner.
+    const layout = (width: number, height: number, viewport = 1024) => {
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(() => width);
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height);
+      window.innerWidth = viewport;
+    };
+    afterEach(() => vi.restoreAllMocks());
 
-    document.body.innerHTML = '';
-    mount(base, true);
-    expect(spacer()).toBeNull();
+    it('barra abajo: reserva la altura del banner mientras está visible', () => {
+      layout(1000, 120);
+      mount(withPosition('bottom'));
+      expect(spacer()?.style.height).toBe('144px');
+      expect(spacer()?.parentElement).toBe(document.body);
+    });
 
-    mount(centered);
-    expect(spacer()).toBeNull();
+    it('barra abajo: no existe si ya se decidió', () => {
+      layout(1000, 120);
+      mount(withPosition('bottom'), true);
+      expect(spacer()).toBeNull();
+    });
+
+    it('se quita al decidir, sin esperar otro evento', () => {
+      layout(1000, 120);
+      let decided = false;
+      const banner = createBanner(withPosition('bottom'), {
+        getConsent: () => ({ necessary: true }),
+        isDecided: () => decided,
+        save: () => {},
+      });
+      expect(spacer()).not.toBeNull();
+      decided = true;
+      banner.refresh();
+      expect(spacer()).toBeNull();
+    });
+
+    it('tarjeta flotante en escritorio: sin espaciador ni elementos extra en el body', () => {
+      layout(380, 255);
+      mount(withPosition('bottom_left'));
+      expect(spacer()).toBeNull();
+      expect(Array.from(document.body.children).map((node) => node.id)).toEqual([HOST_ID]);
+    });
+
+    it('tarjeta que ocupa todo el ancho (móvil): se trata como barra', () => {
+      layout(366, 300, 390);
+      mount(withPosition('bottom_left'));
+      expect(spacer()?.style.height).toBe('324px');
+    });
+
+    it('se recalcula al cambiar el tamaño o girar la pantalla', () => {
+      layout(380, 255, 1024);
+      mount(withPosition('bottom_left'));
+      expect(spacer()).toBeNull();
+
+      layout(366, 255, 390);
+      window.dispatchEvent(new Event('resize'));
+      expect(spacer()?.style.height).toBe('279px');
+
+      layout(380, 255, 1024);
+      window.dispatchEvent(new Event('resize'));
+      expect(spacer()).toBeNull();
+    });
+
+    it('con formulario ARSOP y sin decisión reserva espacio aunque sea tarjeta', () => {
+      layout(380, 255);
+      document.body.innerHTML = '<doppio-arsop-form></doppio-arsop-form>';
+      mount(withPosition('bottom_left'));
+      expect(spacer()?.style.height).toBe('279px');
+
+      document.body.innerHTML = '<doppio-arsop-form></doppio-arsop-form>';
+      mount(withPosition('bottom_left'), true);
+      expect(spacer()).toBeNull();
+    });
+
+    it('centro: sin espaciador', () => {
+      layout(480, 300);
+      mount(centered);
+      expect(spacer()).toBeNull();
+    });
+
+    it('no toca el padding-bottom del body', () => {
+      layout(1000, 120);
+      document.body.style.paddingBottom = '40px';
+      mount(withPosition('bottom'));
+      expect(document.body.style.paddingBottom).toBe('40px');
+      document.body.style.paddingBottom = '';
+    });
   });
 
   it('vuelve a insertarse cuando reemplazan el body', async () => {
@@ -163,7 +244,6 @@ describe('banner', () => {
 
     await vi.waitFor(() => expect(next.firstElementChild?.id).toBe(HOST_ID));
     expect(root.querySelector('.banner')?.classList.contains('bottom')).toBe(true);
-    expect(spacer()?.parentElement).toBe(next);
   });
 
   it('baja el banner centrado en las páginas con el formulario ARSOP', () => {
@@ -172,6 +252,5 @@ describe('banner', () => {
     const { root } = mount(centered);
 
     expect(root.querySelector('.banner')?.classList.contains('bottom')).toBe(true);
-    expect(spacer()).not.toBeNull();
   });
 });

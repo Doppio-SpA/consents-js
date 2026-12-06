@@ -14,8 +14,9 @@ Tratamos **solo lo necesario**. <img src=x onerror="window.injected=true">
 
 - [Escríbenos](mailto:privacidad@doppio.cl)`;
 
-async function open(page: Page, path: string) {
+async function open(page: Page, path: string, position?: string) {
   const config = JSON.parse(fixture.envelope.payload);
+  if (position) config.banner.appearance.position = position;
   config.policy = { ...config.policy, url: null, content: markdown };
   const body = await (await e2eKey()).sign(JSON.stringify(config));
   await visit(page, () => ({ status: 200, body }));
@@ -64,4 +65,33 @@ test('reserva espacio bajo el contenido hasta que se decide', async ({ page }) =
 
   await page.getByRole('button', { name: 'Rechazar todo', exact: true }).click();
   await expect(spacer).toHaveCount(0);
+});
+
+const pageHeight = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight);
+
+test('con tarjeta en escritorio no agrega espacio al final, ni antes ni después de decidir', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, '/', 'bottom_left');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const open_ = await pageHeight(page);
+  await expect(page.locator('[data-doppio-spacer]')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Rechazar todo', exact: true }).click();
+  await expect(page.locator('[data-doppio-spacer]')).toHaveCount(0);
+  expect(await pageHeight(page)).toBe(open_);
+});
+
+test('tras decidir con barra no queda espacio extra al final', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, '/');
+  const withBanner = await pageHeight(page);
+  const spacer = page.locator('[data-doppio-spacer]');
+  await expect(spacer).toHaveCount(1);
+  expect(await spacer.evaluate((node) => node.getBoundingClientRect().height)).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: 'Rechazar todo', exact: true }).click();
+  await expect(spacer).toHaveCount(0);
+  expect(await pageHeight(page)).toBeLessThanOrEqual(withBanner);
 });
