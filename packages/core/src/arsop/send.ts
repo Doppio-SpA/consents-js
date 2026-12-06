@@ -26,20 +26,37 @@ const UNAVAILABLE_CODES = [
   'site_inactive',
 ];
 
-interface ErrorBody {
-  error?: { code?: string; fields?: Record<string, string[]> };
-}
-
 function waitMessage(retryAfter: string | null): string {
   const minutes = Math.ceil(Number(retryAfter) / 60);
   const when = minutes > 1 ? `en ${minutes} minutos` : 'más tarde';
   return `Se enviaron demasiadas solicitudes. Intenta de nuevo ${when}.`;
 }
 
+export interface SendOptions {
+  url: string;
+  /** Modo embebido: ante una falla se muestra el `error.message` que devuelva el sitio. */
+  siteMessages: boolean;
+  /** Correo de contacto de privacidad, si la configuración lo trae. */
+  contact(): string;
+}
+
+interface ResponseBody {
+  error?: { code?: string; message?: unknown; fields?: Record<string, string[]> };
+  tracking_code?: unknown;
+  received_at?: unknown;
+}
+
+function parseBody(text: string): ResponseBody | null {
+  try {
+    return JSON.parse(text) as ResponseBody | null;
+  } catch {
+    return null;
+  }
+}
+
 /** No guarda nada en el navegador: son datos personales. */
 export async function sendArsopRequest(
-  siteKey: string,
-  apiUrl: string,
+  { url, siteMessages, contact }: SendOptions,
   request: ArsopRequest,
 ): Promise<ArsopResult> {
   const failure = (message: string, fields: Record<string, string> = {}): ArsopResult => ({
@@ -48,29 +65,39 @@ export async function sendArsopRequest(
     fields,
   });
 
+  let response: Response;
+  let text: string;
   try {
-    const response = await fetch(
-      `${apiUrl}/arsop/requests?site_key=${encodeURIComponent(siteKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
-        credentials: 'omit',
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      },
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+      credentials: 'omit',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    text = await response.text();
+  } catch {
+    // Sin respuesta: se ofrece otra vía para ejercer el derecho.
+    const email = contact();
+    return failure(
+      email ? `${UNCONFIRMED} Si el problema persiste, escribe a ${email}.` : UNCONFIRMED,
     );
+  }
 
-    if (response.status === 429) return failure(waitMessage(response.headers.get('Retry-After')));
+  const body = parseBody(text);
+  const message = body?.error?.message;
+  const own = siteMessages && typeof message === 'string' ? message.trim() : '';
 
-    const body = (await response.json()) as ErrorBody & {
-      tracking_code?: unknown;
-      received_at?: unknown;
-    };
+  if (response.status === 429) {
+    return failure(own || waitMessage(response.headers.get('Retry-After')));
+  }
+  if (!body) return failure(UNCONFIRMED);
 
-    if (response.status === 201 && typeof body.tracking_code === 'string') {
-      return { ok: true, trackingCode: body.tracking_code, receivedAt: String(body.received_at) };
-    }
+  if (response.status === 201 && typeof body.tracking_code === 'string') {
+    return { ok: true, trackingCode: body.tracking_code, receivedAt: String(body.received_at) };
+  }
 
+  try {
     const fields = Object.fromEntries(
       Object.entries(body.error?.fields ?? {}).map(([name, messages]) => [
         name,
@@ -78,14 +105,15 @@ export async function sendArsopRequest(
       ]),
     );
     if (response.status === 422 && Object.keys(fields).length > 0) {
-      return failure('Revisa los campos marcados.', fields);
+      return failure(own || 'Revisa los campos marcados.', fields);
     }
-    return failure(
-      UNAVAILABLE_CODES.includes(body.error?.code ?? '')
-        ? UNAVAILABLE
-        : 'No pudimos enviar la solicitud. Intenta más tarde.',
-    );
   } catch {
-    return failure(UNCONFIRMED);
+    // Campos con un formato inesperado: vale el mensaje general.
   }
+  return failure(
+    own ||
+      (UNAVAILABLE_CODES.includes(body.error?.code ?? '')
+        ? UNAVAILABLE
+        : 'No pudimos enviar la solicitud. Intenta más tarde.'),
+  );
 }

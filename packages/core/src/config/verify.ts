@@ -8,7 +8,7 @@ export type RejectionReason =
 export type Verification =
   { ok: true; config: SiteConfig; verified: boolean } | { ok: false; reason: RejectionReason };
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
+export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 export function isEnvelope(value: unknown): value is Envelope {
@@ -51,6 +51,17 @@ function hasConfigShape(value: Record<string, unknown>): boolean {
   );
 }
 
+/** Comprueba el `schema` y la forma de un payload ya decodificado. */
+export function parseConfig(
+  value: unknown,
+): { ok: true; config: SiteConfig } | { ok: false; reason: 'malformed' | 'unsupported_schema' } {
+  if (!isObject(value)) return { ok: false, reason: 'malformed' };
+  if (value.schema !== 1) return { ok: false, reason: 'unsupported_schema' };
+  if (!hasConfigShape(value)) return { ok: false, reason: 'malformed' };
+
+  return { ok: true, config: value as unknown as SiteConfig };
+}
+
 /**
  * Verifica la firma sobre los bytes exactos de `payload` y recién entonces lo decodifica.
  *
@@ -82,14 +93,11 @@ export async function verifyEnvelope(
     return reject('malformed');
   }
 
-  if (!isObject(config)) return reject('malformed');
-  if (config.schema !== 1) return reject('unsupported_schema');
-  if (!hasConfigShape(config)) return reject('malformed');
-
-  const parsed = config as unknown as SiteConfig;
-  if (normalizeDomain(parsed.site.domain) !== normalizeDomain(hostname)) {
+  const parsed = parseConfig(config);
+  if (!parsed.ok) return reject(parsed.reason);
+  if (normalizeDomain(parsed.config.site.domain) !== normalizeDomain(hostname)) {
     return reject('domain_mismatch');
   }
 
-  return { ok: true, config: parsed, verified: check === 'valid' };
+  return { ok: true, config: parsed.config, verified: check === 'valid' };
 }

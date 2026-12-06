@@ -49,8 +49,9 @@ export function anonymousId(): string {
   return id;
 }
 
-export function createRecorder(siteKey: string, apiUrl: string): Recorder {
-  const storageKey = `doppio-consents:pending:${siteKey}`;
+/** `queueId` separa en localStorage la cola de cada sitio o modo. */
+export function createRecorder(url: string, queueId: string): Recorder {
+  const storageKey = `doppio-consents:pending:${queueId}`;
   // Copia en memoria por si localStorage no está disponible.
   let memory: Queue = { retryAt: 0, items: [] };
   let sending: Promise<void> | undefined;
@@ -87,7 +88,7 @@ export function createRecorder(siteKey: string, apiUrl: string): Recorder {
   const send = async (item: ConsentRecord): Promise<boolean> => {
     let response: Response;
     try {
-      response = await fetch(`${apiUrl}/consents?site_key=${encodeURIComponent(siteKey)}`, {
+      response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(item),

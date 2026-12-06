@@ -7,14 +7,15 @@ export const DEFAULT_API_URL = 'https://consents.doppio.cl/api/v1';
 const TIMEOUT_MS = 5000;
 
 /** Por qué no se pudo usar la respuesta de la API. */
-export type FailureReason = RejectionReason | 'missing_site_key' | 'network' | 'http';
+export type FailureReason =
+  RejectionReason | 'missing_site_key' | 'missing_config' | 'network' | 'http';
 
 export type ConfigState =
   | {
       status: 'ready';
       config: SiteConfig;
-      /** `cache` indica la última configuración válida: la API falló. */
-      source: 'network' | 'cache';
+      /** `cache`: la última válida, porque la API falló. `embedded`: la entregó el sitio. */
+      source: 'network' | 'cache' | 'embedded';
       /** `false`: el navegador no tiene Ed25519 y se confió en HTTPS. */
       verified: boolean;
       failure?: FailureReason;

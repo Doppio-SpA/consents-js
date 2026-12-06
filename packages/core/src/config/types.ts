@@ -46,5 +46,7 @@ export interface SiteConfig {
     url: string | null;
     content: string | null;
     published_at: string | null;
+    /** Opcional: la plataforma todavía no lo entrega. */
+    privacy_contact_email?: string | null;
   };
 }

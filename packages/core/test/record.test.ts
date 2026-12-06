@@ -4,6 +4,7 @@ import { createRecorder, ID_COOKIE_NAME } from '../src/consent/record';
 
 const key = 'doppio-consents:pending:pk_test';
 const api = 'https://consents.doppio.cl/api/v1';
+const url = `${api}/consents?site_key=pk_test`;
 const fetchMock = vi.fn<typeof fetch>();
 const reply = (status: number, headers: Record<string, string> = {}) =>
   Promise.resolve(new Response('{}', { status, headers }));
@@ -25,10 +26,10 @@ afterEach(() => {
 
 describe('registro de consentimiento', () => {
   it('envía solo los campos del contrato, con keepalive', async () => {
-    await createRecorder('pk_test', api).record(3, ['necessary', 'analytics']);
+    await createRecorder(url, 'pk_test').record(3, ['necessary', 'analytics']);
 
-    const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe(`${api}/consents?site_key=pk_test`);
+    const [sentTo, init] = fetchMock.mock.calls[0] ?? [];
+    expect(sentTo).toBe(url);
     expect(init).toMatchObject({ method: 'POST', keepalive: true, credentials: 'omit' });
     expect(bodies()[0]).toEqual({
       anonymous_id: readCookie(ID_COOKIE_NAME),
@@ -39,7 +40,7 @@ describe('registro de consentimiento', () => {
   });
 
   it('no crea el identificador antes de decidir y lo reutiliza después', async () => {
-    const recorder = createRecorder('pk_test', api);
+    const recorder = createRecorder(url, 'pk_test');
     await recorder.flush();
     expect(readCookie(ID_COOKIE_NAME)).toBeNull();
 
@@ -53,7 +54,7 @@ describe('registro de consentimiento', () => {
   it('genera un UUID v4 cuando randomUUID no está disponible (contexto no seguro)', async () => {
     const getRandomValues = crypto.getRandomValues.bind(crypto);
     vi.stubGlobal('crypto', { getRandomValues });
-    const recorder = createRecorder('pk_test', api);
+    const recorder = createRecorder(url, 'pk_test');
 
     await recorder.record(1, ['necessary']);
     await recorder.record(1, ['necessary']);
@@ -70,13 +71,13 @@ describe('registro de consentimiento', () => {
     ['con el sitio inactivo', () => reply(403)],
   ])('conserva el registro %s y lo reenvía después, en orden', async (_case, failure) => {
     fetchMock.mockImplementation(failure);
-    const recorder = createRecorder('pk_test', api);
+    const recorder = createRecorder(url, 'pk_test');
     await recorder.record(1, ['necessary']);
     await recorder.record(1, ['necessary', 'analytics']);
     expect(pending()).toHaveLength(2);
 
     fetchMock.mockClear().mockImplementation(() => reply(201));
-    await createRecorder('pk_test', api).flush();
+    await createRecorder(url, 'pk_test').flush();
 
     expect(bodies().map((body) => body.categories.length)).toEqual([1, 2]);
     expect(pending()).toHaveLength(0);
@@ -84,7 +85,7 @@ describe('registro de consentimiento', () => {
 
   it('descarta lo que la plataforma rechaza y sigue con lo demás', async () => {
     fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError('offline')));
-    const recorder = createRecorder('pk_test', api);
+    const recorder = createRecorder(url, 'pk_test');
     await recorder.record(1, ['necessary']);
 
     fetchMock.mockImplementationOnce(() => reply(422));
@@ -97,7 +98,7 @@ describe('registro de consentimiento', () => {
   it('respeta Retry-After ante un 429', async () => {
     vi.useFakeTimers();
     fetchMock.mockImplementationOnce(() => reply(429, { 'Retry-After': '120' }));
-    const recorder = createRecorder('pk_test', api);
+    const recorder = createRecorder(url, 'pk_test');
     await recorder.record(1, ['necessary']);
 
     vi.advanceTimersByTime(119_000);
@@ -112,7 +113,7 @@ describe('registro de consentimiento', () => {
 
   it('limita la cola a los 20 más recientes', async () => {
     fetchMock.mockImplementation(() => reply(500));
-    const recorder = createRecorder('pk_test', api);
+    const recorder = createRecorder(url, 'pk_test');
 
     for (let version = 1; version <= 25; version++) await recorder.record(version, ['necessary']);
 
@@ -126,7 +127,7 @@ describe('registro de consentimiento', () => {
     };
     vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked });
 
-    await createRecorder('pk_test', api).record(1, ['necessary']);
+    await createRecorder(url, 'pk_test').record(1, ['necessary']);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

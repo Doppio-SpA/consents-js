@@ -2,6 +2,7 @@ import { defineArsopForm } from './arsop/form';
 import { createActivator } from './blocking/activate';
 import { createEmbeds, type Embeds } from './blocking/embeds';
 import { installGuard, type Guard } from './blocking/guard';
+import { readEmbedded, type EmbeddedSettings } from './config/embedded';
 import { DEFAULT_API_URL, loadConfig, type ConfigState } from './config/load';
 import { cachedRules, toRules } from './config/rules';
 import type { SiteConfig } from './config/types';
@@ -22,16 +23,21 @@ import { definePolicy } from './policy/element';
 import { createBanner, type Banner } from './ui/banner';
 import { version } from './version';
 
+export type { EmbeddedSettings } from './config/embedded';
 export type { ConfigState, FailureReason } from './config/load';
 export type { Category, ConsentSignalState, ScriptRule, SiteConfig } from './config/types';
 export type { Consent } from './consent/store';
 
-export interface InitOptions {
-  /** Llave pública del sitio (`pk_…`). */
-  siteKey: string;
-  /** Solo para desarrollo; por defecto, la API de producción. */
-  apiUrl?: string | undefined;
-}
+export type InitOptions =
+  | {
+      /** Llave pública del sitio (`pk_…`). */
+      siteKey: string;
+      /** Solo para desarrollo; por defecto, la API de producción. */
+      apiUrl?: string | undefined;
+      embedded?: undefined;
+    }
+  /** Modo embebido: el sitio entrega la configuración y recibe los envíos. */
+  | { embedded: EmbeddedSettings; siteKey?: undefined; apiUrl?: undefined };
 
 export type ChangeListener = (consent: Consent) => void;
 
@@ -40,7 +46,10 @@ export interface Consents {
   readonly version: string;
   /** Se resuelve cuando la configuración está cargada y la decisión guardada, aplicada. */
   readonly ready: Promise<ConfigState>;
-  /** Carga la configuración del sitio. Solo la primera llamada tiene efecto. */
+  /**
+   * Carga la configuración del sitio. Solo la primera llamada tiene efecto. En modo embebido, la
+   * configuración y la decisión guardada quedan aplicadas antes de que retorne.
+   */
   init(options: InitOptions): Promise<ConfigState>;
   /** Indica si la categoría está concedida. Antes de `ready`, solo `necessary`. */
   get(category: string): boolean;
@@ -165,19 +174,55 @@ export function createConsents(
     resolve(state);
   };
 
+  const startEmbedded = (settings: EmbeddedSettings): void => {
+    const { state, consentsUrl, arsopUrl } = readEmbedded(settings);
+    if (consentsUrl) recorder = createRecorder(consentsUrl, 'embedded');
+    if (arsopUrl) defineArsopForm({ url: arsopUrl, siteMessages: true, ready });
+    definePolicy(ready);
+    // Sin esperas: las reglas y la decisión rigen antes del siguiente script de la página.
+    start(state);
+    void recorder?.flush();
+  };
+
+  const startRemote = (siteKey: string, apiUrl = DEFAULT_API_URL): void => {
+    guard?.setRules(cachedRules(siteKey));
+
+    const baseUrl = apiUrl.replace(/\/+$/, '');
+    if (siteKey) {
+      const query = `?site_key=${encodeURIComponent(siteKey)}`;
+      recorder = createRecorder(`${baseUrl}/consents${query}`, siteKey);
+      defineArsopForm({ url: `${baseUrl}/arsop/requests${query}`, siteMessages: false, ready });
+      definePolicy(ready);
+    }
+
+    const loading: Promise<ConfigState> = siteKey
+      ? loadConfig({
+          siteKey,
+          apiUrl: baseUrl,
+          version,
+          keyring: KEYRING,
+          hostname: location.hostname,
+        })
+      : Promise.resolve({ status: 'closed', failure: 'missing_site_key' });
+    void loading.then((state) => {
+      start(state);
+      // Reenvía lo que haya quedado pendiente de visitas anteriores.
+      void recorder?.flush();
+    });
+  };
+
   return Object.freeze({
     version,
     ready,
     get,
     getAll: () => consent,
-    init({ siteKey, apiUrl = DEFAULT_API_URL }: InitOptions) {
+    init(options: InitOptions) {
       if (started) return ready;
       started = true;
 
       // Todo esto es síncrono: tiene que estar listo antes del siguiente script de la página.
       setDefaultConsentMode();
       guard = installGuard(get);
-      guard.setRules(cachedRules(siteKey));
       activateScripts = createActivator(get, guard);
       embeds = createEmbeds(get);
       document.addEventListener('click', (event) => {
@@ -188,27 +233,8 @@ export function createConsents(
         openPreferences();
       });
 
-      const baseUrl = apiUrl.replace(/\/+$/, '');
-      if (siteKey) {
-        recorder = createRecorder(siteKey, baseUrl);
-        defineArsopForm({ siteKey, apiUrl: baseUrl, ready });
-        definePolicy(ready);
-      }
-
-      const loading: Promise<ConfigState> = siteKey
-        ? loadConfig({
-            siteKey,
-            apiUrl: baseUrl,
-            version,
-            keyring: KEYRING,
-            hostname: location.hostname,
-          })
-        : Promise.resolve({ status: 'closed', failure: 'missing_site_key' });
-      void loading.then((state) => {
-        start(state);
-        // Reenvía lo que haya quedado pendiente de visitas anteriores.
-        void recorder?.flush();
-      });
+      if (options.embedded !== undefined) startEmbedded(options.embedded);
+      else startRemote(options.siteKey, options.apiUrl);
 
       return ready;
     },

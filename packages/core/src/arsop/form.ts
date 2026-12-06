@@ -8,9 +8,11 @@ import { FORM_STYLES } from './styles';
 export const FORM_TAG = 'doppio-arsop-form';
 
 export interface FormContext {
-  siteKey: string;
-  apiUrl: string;
-  /** Solo se usa para el color y el enlace a la política: el formulario funciona sin configuración. */
+  /** URL a la que se envía la solicitud. */
+  url: string;
+  /** Modo embebido: se muestran los mensajes de error que devuelva el sitio. */
+  siteMessages: boolean;
+  /** Para el color, la política y el contacto: el formulario funciona sin configuración. */
   ready: Promise<ConfigState>;
 }
 
@@ -98,8 +100,11 @@ export function renderArsopForm(host: HTMLElement, context: FormContext): void {
   );
   root.append(form);
 
+  let contact = '';
   void context.ready.then((state) => {
     if (state.status !== 'ready') return;
+    const email: unknown = state.config.policy.privacy_contact_email;
+    if (typeof email === 'string') contact = email.trim();
     const { appearance, texts } = state.config.banner;
     const colors = palette(appearance.primary_color);
     host.style.setProperty('--primary', colors.primary);
@@ -176,7 +181,12 @@ export function renderArsopForm(host: HTMLElement, context: FormContext): void {
     };
     busy(true);
 
-    void sendArsopRequest(context.siteKey, context.apiUrl, request).then((result) => {
+    const options = {
+      url: context.url,
+      siteMessages: context.siteMessages,
+      contact: () => contact,
+    };
+    void sendArsopRequest(options, request).then((result) => {
       busy(false);
       if (result.ok) {
         showSuccess(result.trackingCode, result.receivedAt);

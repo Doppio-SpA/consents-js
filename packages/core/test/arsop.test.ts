@@ -13,10 +13,17 @@ const reply = (status: number, body: unknown, headers: Record<string, string> = 
 const success = () =>
   reply(201, { tracking_code: 'AR-7KQ2-M9XD', received_at: '2026-05-01T14:30:00Z', due_at: 'x' });
 
-function mount(state: ConfigState = { status: 'closed', failure: 'network' }) {
+function mount(
+  state: ConfigState = { status: 'closed', failure: 'network' },
+  siteMessages = false,
+) {
   const host = document.createElement('div');
   document.body.append(host);
-  renderArsopForm(host, { siteKey: 'pk_test', apiUrl: api, ready: Promise.resolve(state) });
+  renderArsopForm(host, {
+    url: `${api}/arsop/requests?site_key=pk_test`,
+    siteMessages,
+    ready: Promise.resolve(state),
+  });
   const root = host.shadowRoot as ShadowRoot;
   const control = (id: string) => root.getElementById(id) as HTMLInputElement;
   const fill = (values: Record<string, string> = {}) => {
@@ -151,5 +158,76 @@ describe('formulario ARSOP', () => {
     await vi.waitFor(() => expect(form.root.querySelector('a')?.href).toBe(config.policy.url));
 
     expect(form.host.style.getPropertyValue('--primary')).toBe('#27381f');
+  });
+
+  const withContact: ConfigState = {
+    status: 'ready',
+    config: { ...config, policy: { ...config.policy, privacy_contact_email: 'dpo@example.com' } },
+    source: 'network',
+    verified: true,
+  };
+  const offline = () => Promise.reject(new TypeError('offline'));
+  const timeout = () => Promise.reject(new DOMException('timeout', 'TimeoutError'));
+
+  it.each([
+    ['sin red', offline, false],
+    ['sin red, en modo embebido', offline, true],
+    ['por tiempo agotado', timeout, false],
+  ])('ofrece el contacto de privacidad %s', async (_case, response, siteMessages) => {
+    fetchMock.mockImplementation(response);
+    const form = mount(withContact, siteMessages);
+    await Promise.resolve();
+    form.fill();
+
+    form.submit();
+
+    await vi.waitFor(() =>
+      expect(form.text('.alert')).toBe(
+        'No pudimos confirmar el envío. Revisa tu conexión e inténtalo de nuevo en unos minutos. Si el problema persiste, escribe a dpo@example.com.',
+      ),
+    );
+  });
+
+  it.each([undefined, null, '', 42])('deja el texto actual si el contacto es %s', async (email) => {
+    fetchMock.mockImplementation(offline);
+    const policy = { ...config.policy, privacy_contact_email: email as string };
+    const form = mount({ ...withContact, config: { ...config, policy } } as ConfigState);
+    await Promise.resolve();
+    form.fill();
+
+    form.submit();
+
+    await vi.waitFor(() => expect(form.text('.alert')).toMatch(/en unos minutos\.$/));
+  });
+
+  const message = 'No pudimos enviarla. <b>Escribe a dpo@example.com</b>';
+
+  it.each([
+    ['un error del servidor', 502, {}],
+    ['el límite', 429, {}],
+    ['errores por campo', 422, { fields: { email: ['Correo malo.'] } }],
+  ])(
+    'en modo embebido muestra como texto el mensaje del sitio ante %s',
+    async (_c, status, more) => {
+      fetchMock.mockImplementation(() => reply(status, { error: { message, ...more } }));
+      const form = mount(undefined, true);
+      form.fill();
+
+      form.submit();
+
+      await vi.waitFor(() => expect(form.text('.alert')).toBe(message));
+      expect(form.root.querySelector('.alert b')).toBeNull();
+      if (status === 422) expect(form.text('#email-error')).toBe('Correo malo.');
+    },
+  );
+
+  it('con site key ignora el mensaje de la respuesta', async () => {
+    fetchMock.mockImplementation(() => reply(500, { error: { message } }));
+    const form = mount();
+    form.fill();
+
+    form.submit();
+
+    await vi.waitFor(() => expect(form.text('.alert')).toContain('Intenta más tarde'));
   });
 });
