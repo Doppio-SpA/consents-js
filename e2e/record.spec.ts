@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import fixture from '../packages/core/test/fixtures/platform-config.json' with { type: 'json' };
-import { consentPosts, state, visit, type Api } from './site';
+import { type Api, consentPosts, state, test, visit } from './site';
 
 const config = () => ({ status: 200, body: fixture.envelope });
 const uuid = expect.stringMatching(/^[0-9a-f-]{36}$/);

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import fixture from '../packages/core/test/fixtures/platform-config.json' with { type: 'json' };
-import { consentPosts, state, visit } from './site';
+import { consentPosts, state, test, visit } from './site';
 
 const config = () => ({ status: 200, body: fixture.envelope });
 

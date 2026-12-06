@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import fixture from '../packages/core/test/fixtures/platform-config.json' with { type: 'json' };
-import { state, visit } from './site';
+import { state, test, visit } from './site';
 
 async function open(page: Page) {
   const requests = await visit(page, () => ({ status: 200, body: fixture.envelope }));

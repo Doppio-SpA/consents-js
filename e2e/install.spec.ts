@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import pkg from '../packages/core/package.json' with { type: 'json' };
 import fixture from '../packages/core/test/fixtures/platform-config.json' with { type: 'json' };
-import { state, visit } from './site';
+import { state, test, visit } from './site';
 
 test('el núcleo queda disponible desde el primer script del head', async ({ page }) => {
   await visit(page, () => ({ status: 503 }));

@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import fixture from '../packages/core/test/fixtures/platform-config.json' with { type: 'json' };
 import { e2eKey } from './signing-key';
-import { site, state, visit } from './site';
+import { site, state, test, visit } from './site';
 
 const markdown = `## Qué datos tratamos
 

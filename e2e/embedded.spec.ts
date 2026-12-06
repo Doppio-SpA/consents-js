@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import fixture from '../packages/core/test/fixtures/platform-config.json' with { type: 'json' };
-import { site, state } from './site';
+import { site, state, test } from './site';
 
 const bundle = readFileSync(new URL('../packages/core/dist-e2e/consents.iife.js', import.meta.url));
 const endpoints = {

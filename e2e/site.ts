@@ -1,4 +1,15 @@
-import type { Page } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
+
+/**
+ * Un test puede terminar con peticiones todavía en el interceptor (una recarga, una navegación, un
+ * recurso lento). Se sueltan las rutas al final para que esos errores no lo hagan fallar.
+ */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    await use(page);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  },
+});
 
 export const site = 'https://doppio.cl';
 const local = 'http://localhost:4329';
