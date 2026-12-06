@@ -54,7 +54,7 @@ consents-js/
    - Dibujado con DOM puro dentro de un Shadow DOM. Textos, categorías, posición y color salen de la configuración.
    - "Aceptar todo" y "Rechazar todo" con el mismo peso visual. Nada viene premarcado salvo las categorías obligatorias.
    - Accesible: navegable con teclado, foco atrapado en el modal de preferencias, roles y etiquetas ARIA, contraste suficiente.
-   - **Reabrir preferencias** en cualquier momento: botón flotante opcional, `consents.openPreferences()` y cualquier elemento con `data-consents-open`.
+   - **Reabrir preferencias** en cualquier momento: botón flotante opcional, `consents.openPreferences()` y cualquier elemento con `data-consents-open` o con la clase `consents-open` (esta última para WordPress, Elementor y menús, que no permiten atributos `data-*`).
    - Se vuelve a pedir consentimiento si cambia la versión de la política o las categorías.
 3. **Registro de consentimiento**
    - anonymous_id (UUID) guardado en una cookie propia del sitio. Nada que identifique a la persona.

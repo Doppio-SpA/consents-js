@@ -191,11 +191,20 @@ página.
 
 El banner aparece cuando no hay una decisión vigente. El panel se puede reabrir con el botón flotante
 (según la configuración), con `DoppioConsents.openPreferences()` o con cualquier elemento que tenga
-`data-consents-open`:
+el atributo `data-consents-open` o la clase `consents-open`:
 
 ```html
 <a href="#" data-consents-open>Preferencias de cookies</a>
+<a href="#" class="consents-open">Preferencias de cookies</a>
 ```
+
+Ambas formas hacen lo mismo y también funcionan si el clic cae en un elemento hijo (un `<span>` o un
+ícono dentro del enlace).
+
+> **WordPress, Elementor, Gutenberg y menús:** estos editores permiten agregar clases CSS, pero no
+> atributos `data-*`. Usa la clase `consents-open`: en **Apariencia > Menús** va en el campo _Clases
+> CSS_ del elemento (actívalo en _Opciones de pantalla_), y en bloques de Gutenberg, en _Avanzado >
+> Clase CSS adicional_.
 
 Si la plataforma configura el botón como oculto, el sitio **debe** mostrar un enlace como ese.
 

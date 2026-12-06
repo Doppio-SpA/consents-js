@@ -71,6 +71,8 @@ export interface Environment {
 
 /** Cuánto se espera el registro antes de recargar al retirar el consentimiento. */
 const RELOAD_WAIT_MS = 1500;
+// Atributo (HTML a mano) o clase (WordPress, Elementor y menús solo permiten clases).
+const OPEN_PREFERENCES_SELECTOR = '[data-consents-open], .consents-open';
 
 const NOTHING: Consent = Object.freeze({ [REQUIRED_CATEGORY]: true });
 
@@ -227,7 +229,7 @@ export function createConsents(
       embeds = createEmbeds(get);
       document.addEventListener('click', (event) => {
         const target =
-          event.target instanceof Element && event.target.closest('[data-consents-open]');
+          event.target instanceof Element && event.target.closest(OPEN_PREFERENCES_SELECTOR);
         if (!target) return;
         event.preventDefault();
         openPreferences();
