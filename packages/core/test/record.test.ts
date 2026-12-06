@@ -50,6 +50,20 @@ describe('registro de consentimiento', () => {
     expect(bodies()[1].anonymous_id).toBe(bodies()[0].anonymous_id);
   });
 
+  it('genera un UUID v4 cuando randomUUID no está disponible (contexto no seguro)', async () => {
+    const getRandomValues = crypto.getRandomValues.bind(crypto);
+    vi.stubGlobal('crypto', { getRandomValues });
+    const recorder = createRecorder('pk_test', api);
+
+    await recorder.record(1, ['necessary']);
+    await recorder.record(1, ['necessary']);
+
+    const id = bodies()[0].anonymous_id;
+    expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(readCookie(ID_COOKIE_NAME)).toBe(id);
+    expect(bodies()[1].anonymous_id).toBe(id);
+  });
+
   it.each([
     ['sin red', () => Promise.reject(new TypeError('offline'))],
     ['con error del servidor', () => reply(503)],

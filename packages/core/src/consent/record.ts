@@ -25,10 +25,25 @@ interface Queue {
   items: ConsentRecord[];
 }
 
+/** UUID v4. `randomUUID` solo existe en contextos seguros; `getRandomValues`, en todos. */
+function uuid(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const hex = Array.from(bytes, (byte, index) => {
+    // Los bytes 6 y 8 llevan la versión (4) y la variante (10xx).
+    if (index === 6) byte = (byte & 0x0f) | 0x40;
+    if (index === 8) byte = (byte & 0x3f) | 0x80;
+    return byte.toString(16).padStart(2, '0');
+  }).join('');
+
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+}
+
 /** Identificador aleatorio del navegador; se renueva con cada decisión. */
 export function anonymousId(): string {
   const saved = readCookie(ID_COOKIE_NAME);
-  const id = saved && UUID.test(saved) ? saved : crypto.randomUUID();
+  const id = saved && UUID.test(saved) ? saved : uuid();
   writeCookie(ID_COOKIE_NAME, id);
 
   return id;
