@@ -93,7 +93,10 @@ export async function sendArsopRequest(
   }
   if (!body) return failure(UNCONFIRMED);
 
-  if (response.status === 201 && typeof body.tracking_code === 'string') {
+  if (
+    (response.status === 200 || response.status === 201) &&
+    typeof body.tracking_code === 'string'
+  ) {
     return { ok: true, trackingCode: body.tracking_code, receivedAt: String(body.received_at) };
   }
 

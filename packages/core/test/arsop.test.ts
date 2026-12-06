@@ -64,6 +64,18 @@ describe('RUT', () => {
 });
 
 describe('formulario ARSOP', () => {
+  it('acepta 200 (envío idempotente ya existente) y muestra el código', async () => {
+    fetchMock.mockImplementation(() =>
+      reply(200, { tracking_code: 'AR-7KQ2-M9XD', received_at: '2026-05-01T14:30:00Z' }),
+    );
+    const form = mount();
+    form.fill();
+
+    form.submit();
+
+    await vi.waitFor(() => expect(form.text('.code')).toBe('AR-7KQ2-M9XD'));
+  });
+
   it('envía solo los campos del contrato y muestra el código', async () => {
     const form = mount();
     form.fill();
@@ -186,6 +198,18 @@ describe('formulario ARSOP', () => {
         'No pudimos confirmar el envío. Revisa tu conexión e inténtalo de nuevo en unos minutos. Si el problema persiste, escribe a dpo@example.com.',
       ),
     );
+  });
+
+  it('lee el contacto desde la raíz de la configuración y prefiere ese valor', async () => {
+    fetchMock.mockImplementation(offline);
+    const root = { ...withContact.config, privacy_contact_email: 'raiz@example.com' };
+    const form = mount({ ...withContact, config: root } as ConfigState);
+    await Promise.resolve();
+    form.fill();
+
+    form.submit();
+
+    await vi.waitFor(() => expect(form.text('.alert')).toMatch(/escribe a raiz@example\.com\.$/));
   });
 
   it.each([undefined, null, '', 42])('deja el texto actual si el contacto es %s', async (email) => {

@@ -103,7 +103,8 @@ export function renderArsopForm(host: HTMLElement, context: FormContext): void {
   let contact = '';
   void context.ready.then((state) => {
     if (state.status !== 'ready') return;
-    const email: unknown = state.config.policy.privacy_contact_email;
+    const email: unknown =
+      state.config.privacy_contact_email ?? state.config.policy.privacy_contact_email;
     if (typeof email === 'string') contact = email.trim();
     const { appearance, texts } = state.config.banner;
     const colors = palette(appearance.primary_color);

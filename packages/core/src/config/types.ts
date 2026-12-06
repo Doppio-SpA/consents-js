@@ -27,6 +27,7 @@ export type ConsentSignalState = 'granted' | 'denied';
 export interface SiteConfig {
   schema: 1;
   signing: { key_ids: string[] };
+  privacy_contact_email?: string | null;
   site: { domain: string; platform: string };
   banner: {
     version: number;
@@ -46,7 +47,7 @@ export interface SiteConfig {
     url: string | null;
     content: string | null;
     published_at: string | null;
-    /** Opcional: la plataforma todavía no lo entrega. */
+    /** Respaldo: la plataforma lo entrega en la raíz de la configuración. */
     privacy_contact_email?: string | null;
   };
 }
