@@ -3,7 +3,7 @@ export const FORM_STYLES = `
 :host { display: block; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
-.form { color: #111827; background: #fff; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; max-width: 560px; padding: 16px; border-radius: 8px; }
+.form { color: #111827; background: #fff; font: 16px/1.5 var(--font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); text-align: left; max-width: 560px; padding: 16px; border-radius: 8px; }
 .field { margin-bottom: 14px; }
 label { display: block; font-weight: 600; margin-bottom: 4px; }
 input, select, textarea { width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; color: #111827; background: #fff; border: 1px solid #6b7280; border-radius: 6px; }

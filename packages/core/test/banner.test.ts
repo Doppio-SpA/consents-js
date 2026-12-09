@@ -30,6 +30,28 @@ function mount(change: (config: SiteConfig) => void = () => {}, decided = false)
 beforeEach(() => (document.body.innerHTML = '<main></main>'));
 
 describe('banner', () => {
+  describe('tipografía', () => {
+    const fontOf = (family: unknown) => {
+      document.body.innerHTML = '<main></main>';
+      mount(
+        (config) => ((config.banner.appearance as { font_family?: unknown }).font_family = family),
+      );
+      return document.getElementById(HOST_ID)?.style.getPropertyValue('--font');
+    };
+
+    it('aplica la familia configurada con alternativa genérica', () => {
+      expect(fontOf('Outfit')).toMatch(/^"Outfit", system-ui/);
+      expect(fontOf('Open Sans')).toMatch(/^"Open Sans", system-ui/);
+    });
+
+    it('sin familia, o con una dudosa, conserva la tipografía por defecto', () => {
+      expect(fontOf(undefined)).toBe('');
+      expect(fontOf(null)).toBe('');
+      expect(fontOf('x; background: red')).toBe('');
+      expect(fontOf('a"b')).toBe('');
+    });
+  });
+
   it('muestra los textos y queda primero en el body', () => {
     const { find } = mount();
 

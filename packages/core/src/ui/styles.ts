@@ -6,7 +6,7 @@ export const STYLES = `
 :host([data-doppio-embed]) .box { min-height: inherit; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
-.box { color: #111827; background: #fff; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; border: 1px solid #d1d5db; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); padding: 20px; overflow: auto; max-height: calc(100vh - 24px); }
+.box { color: #111827; background: #fff; font: 15px/1.5 var(--font, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); text-align: left; border: 1px solid #d1d5db; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); padding: 20px; overflow: auto; max-height: calc(100vh - 24px); }
 .banner { position: fixed; z-index: 2147483647; }
 .bottom { left: 12px; right: 12px; bottom: 12px; }
 .bottom_left { left: 12px; bottom: 12px; width: min(380px, calc(100vw - 24px)); }

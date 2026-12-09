@@ -1,7 +1,7 @@
 import type { SiteConfig } from '../config/types';
 import { domReady } from '../dom';
 import { palette } from '../ui/color';
-import { button, element, shadowHost } from '../ui/element';
+import { applyFont, button, element, shadowHost } from '../ui/element';
 import { STYLES } from '../ui/styles';
 
 const SELECTOR = 'iframe[data-consent]';
@@ -22,6 +22,7 @@ function notice(iframe: HTMLIFrameElement, config: SiteConfig, onAccept: () => v
   const { width, height } = iframe.getBoundingClientRect();
 
   const { host, root } = shadowHost(STYLES, palette(config.banner.appearance.primary_color));
+  applyFont(host, config.banner.appearance.font_family);
   host.setAttribute('data-doppio-embed', category);
   // Ocupa el lugar del iframe, también en los diseños que lo posicionan sobre un contenedor.
   const absolute = getComputedStyle(iframe).position === 'absolute';

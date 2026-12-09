@@ -1,6 +1,6 @@
 import type { ConfigState } from '../config/load';
 import { palette } from '../ui/color';
-import { element, formatDate, policyUrl, shadowHost } from '../ui/element';
+import { applyFont, element, formatDate, policyUrl, shadowHost } from '../ui/element';
 import { isValidRut } from './rut';
 import { sendArsopRequest, type ArsopRequest } from './send';
 import { FORM_STYLES } from './styles';
@@ -111,6 +111,7 @@ export function renderArsopForm(host: HTMLElement, context: FormContext): void {
     host.style.setProperty('--primary', colors.primary);
     host.style.setProperty('--on-primary', colors.onPrimary);
     host.style.setProperty('--edge', colors.edge);
+    applyFont(host, appearance.font_family);
 
     const url = policyUrl(state.config.policy.url);
     if (url) {

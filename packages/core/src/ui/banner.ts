@@ -3,7 +3,7 @@ import { REQUIRED_CATEGORY, type Consent } from '../consent/store';
 import { FORM_TAG } from '../arsop/form';
 import { renderMarkdown } from '../policy/markdown';
 import { palette } from './color';
-import { button, element, policyUrl, shadowHost } from './element';
+import { applyFont, button, element, policyUrl, shadowHost } from './element';
 import { STYLES } from './styles';
 
 export const HOST_ID = 'doppio-consents';
@@ -49,6 +49,7 @@ export function createBanner(config: SiteConfig, actions: BannerActions): Banner
   const text = (key: string): string => texts[key] ?? '';
 
   const { host, root } = shadowHost(STYLES, palette(appearance.primary_color));
+  applyFont(host, appearance.font_family);
   host.id = HOST_ID;
 
   const acceptAll = () => actions.save(categories.map((category) => category.key));

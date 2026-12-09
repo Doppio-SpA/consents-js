@@ -40,7 +40,13 @@ export interface SiteConfig {
       signals: Record<string, string | null>;
       defaults: Record<string, ConsentSignalState>;
     };
-    appearance: { position: string; primary_color: string; reopen_button: string };
+    appearance: {
+      position: string;
+      primary_color: string;
+      reopen_button: string;
+      /** Una sola familia, que el sitio ya carga. Opcional. */
+      font_family?: string | null;
+    };
   };
   policy: {
     version: number;
